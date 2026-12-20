@@ -114,6 +114,7 @@ export interface MemberPrivate {
   fullName: string;
   nickname?: string;
   email: string;
+  contactEmail?: string;
   whatsapp: string;
   angkatan: number;
   jurusan: string;

@@ -295,7 +295,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                           ) : null}
                         </p>
                         <p className="text-xs text-[#53685E] tabular-nums">
-                          Angkatan {m.angkatan} · {m.jurusan} · {m.email}
+                          Angkatan {m.angkatan} · {m.jurusan} · {m.contactEmail || m.email}
+                          {m.contactEmail && m.contactEmail !== m.email ? ` (Akun: ${m.email})` : ''}
                         </p>
                       </div>
                       <span

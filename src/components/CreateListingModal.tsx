@@ -234,13 +234,13 @@ export const CreateListingModal: React.FC<CreateListingModalProps> = ({
       className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/65 backdrop-blur-sm p-0 sm:p-4"
       role="dialog"
       aria-modal="true"
-      aria-label={editing ? 'Edit postingan lapak' : 'Pasang iklan lapak baru'}
+      aria-label={editing ? 'Edit postingan lapak' : 'Pasang produk/jasa baru'}
     >
       <div className="w-full sm:max-w-2xl max-h-[92vh] bg-white rounded-t-3xl sm:rounded-2xl overflow-hidden flex flex-col border border-[#DCE3DE] shadow-2xl">
         <div className="flex items-center justify-between px-5 py-4 bg-[#0B1F17] border-b border-[#D4AF37]/25 shrink-0">
           <div>
             <h2 className="font-display text-lg font-bold text-[#F6F2E7]">
-              {editing ? 'Edit Postingan Lapak' : 'Pasang Iklan Lapak Baru'}
+              {editing ? 'Edit Postingan Lapak' : 'Pasang Produk/Jasa Baru'}
             </h2>
             <p className="text-xs text-[#B7C8BF]">
               Maksimal 3 foto per iklan · Gunakan kolase jika varian produk banyak.

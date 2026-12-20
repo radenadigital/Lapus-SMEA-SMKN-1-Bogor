@@ -301,7 +301,7 @@ export default function App() {
     : !profile
       ? 'Daftar Alumni'
       : isVerifiedAlumni
-        ? 'Pasang Iklan'
+        ? 'Pasang Produk/Jasa'
         : 'Status Verifikasi';
 
   return (
@@ -624,9 +624,9 @@ export default function App() {
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div className="flex items-center gap-4">
                       <div className="w-14 h-14 rounded-2xl bg-[#EEF5F1] text-[#0F3D2B] border border-[#C6DDD0] font-display font-bold text-lg flex items-center justify-center shrink-0 overflow-hidden">
-                        {profile?.photoURL || user.photoURL ? (
+                        {(profile ? profile.photoURL : user.photoURL || '') ? (
                           <img
-                            src={profile?.photoURL || user.photoURL || ''}
+                            src={profile ? profile.photoURL : user.photoURL || ''}
                             alt={profile?.displayName || user.displayName || 'Profil'}
                             referrerPolicy="no-referrer"
                             className="w-full h-full object-cover"
@@ -644,7 +644,9 @@ export default function App() {
                             <BadgeCheck className="w-4.5 h-4.5 text-[#8C6B14] shrink-0" />
                           )}
                         </div>
-                        <p className="text-xs text-[#53685E] truncate">{user.email}</p>
+                        <p className="text-xs text-[#53685E] truncate">
+                          {privateProfile?.contactEmail || privateProfile?.email || user.email}
+                        </p>
                         {profile && (
                           <p className="text-xs text-[#53685E] mt-0.5 tabular-nums">
                             Angkatan {profile.angkatan} · {profile.jurusan}
@@ -755,7 +757,7 @@ export default function App() {
                         <Plus className="w-5 h-5" />
                       </div>
                       <div>
-                        <p className="font-display text-sm font-semibold text-[#10291F]">Pasang Iklan Lapak</p>
+                        <p className="font-display text-sm font-semibold text-[#10291F]">Pasang Produk/Jasa</p>
                         <p className="text-xs text-[#53685E]">Maks. 3 foto + pembuat kolase</p>
                       </div>
                     </button>

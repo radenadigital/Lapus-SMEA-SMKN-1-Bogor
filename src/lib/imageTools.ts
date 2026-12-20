@@ -131,3 +131,50 @@ export async function buildCollageImage(files: File[]): Promise<string> {
 
   return encodeCompact(canvas);
 }
+
+const MAX_AVATAR_DATA_URL_LENGTH = 24000;
+
+export async function compressProfilePhoto(file: File): Promise<string> {
+  if (!file.type.startsWith('image/')) {
+    throw new Error('Pilih file gambar (JPG, PNG, atau WebP).');
+  }
+  if (file.size > 6 * 1024 * 1024) {
+    throw new Error('Ukuran file maksimal 6 MB.');
+  }
+  const img = await loadImage(file);
+  const size = 200;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Browser tidak mendukung kompresi gambar.');
+
+  ctx.fillStyle = '#EEF5F1';
+  ctx.fillRect(0, 0, size, size);
+  drawCover(ctx, img, 0, 0, size, size);
+
+  const attempts = [0.76, 0.64, 0.52, 0.4, 0.3];
+  for (const quality of attempts) {
+    const webp = canvas.toDataURL('image/webp', quality);
+    if (webp.startsWith('data:image/webp') && webp.length <= MAX_AVATAR_DATA_URL_LENGTH) {
+      return webp;
+    }
+    const jpeg = canvas.toDataURL('image/jpeg', quality);
+    if (jpeg.length <= MAX_AVATAR_DATA_URL_LENGTH) {
+      return jpeg;
+    }
+  }
+
+  const small = document.createElement('canvas');
+  small.width = 140;
+  small.height = 140;
+  const sCtx = small.getContext('2d');
+  if (sCtx) {
+    sCtx.drawImage(canvas, 0, 0, 140, 140);
+  }
+  const fallback = small.toDataURL('image/jpeg', 0.45);
+  if (fallback.length > MAX_AVATAR_DATA_URL_LENGTH) {
+    throw new Error('Foto profil masih terlalu besar. Pilih gambar lain.');
+  }
+  return fallback;
+}

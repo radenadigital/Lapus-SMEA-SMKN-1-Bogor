@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { doc, serverTimestamp, writeBatch } from 'firebase/firestore';
-import { ShieldCheck, X } from 'lucide-react';
+import { Camera, ShieldCheck, Trash2, X } from 'lucide-react';
 import type { User } from 'firebase/auth';
 import {
   db,
@@ -8,7 +8,8 @@ import {
   handleFirestoreError,
   OperationType,
 } from '../lib/firebase';
-import { normalizeWhatsapp } from '../lib/format';
+import { getInitials, normalizeWhatsapp } from '../lib/format';
+import { compressProfilePhoto } from '../lib/imageTools';
 import {
   JURUSAN_OPTIONS,
   type JurusanOption,
@@ -32,12 +33,20 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
   onSaved,
 }) => {
   const isEditing = Boolean(existingProfile);
+  const photoInputRef = useRef<HTMLInputElement | null>(null);
   const [fullName, setFullName] = useState(
     existingPrivate?.fullName || existingProfile?.displayName || user.displayName || '',
   );
   const [nickname, setNickname] = useState(
     existingPrivate?.nickname || existingProfile?.nickname || '',
   );
+  const [contactEmail, setContactEmail] = useState(
+    existingPrivate?.contactEmail || existingPrivate?.email || user.email || '',
+  );
+  const [photoURL, setPhotoURL] = useState(
+    existingProfile ? existingProfile.photoURL : user.photoURL || '',
+  );
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [angkatan, setAngkatan] = useState(
     String(existingProfile?.angkatan || existingPrivate?.angkatan || 2010),
   );
@@ -55,17 +64,38 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
   const [saving, setSaving] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
+  const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setErrorMsg(null);
+    setUploadingPhoto(true);
+    try {
+      const compressed = await compressProfilePhoto(file);
+      setPhotoURL(compressed);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Gagal memproses foto profil.');
+    } finally {
+      setUploadingPhoto(false);
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
 
     const name = fullName.trim();
+    const emailClean = contactEmail.trim().slice(0, 120);
     const year = Number(angkatan);
     const waClean = normalizeWhatsapp(whatsapp);
     const proof = proofNote.trim();
 
     if (name.length < 2) {
       setErrorMsg('Nama lengkap wajib diisi (minimal 2 karakter).');
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailClean) || emailClean.length < 5) {
+      setErrorMsg('Masukkan alamat email yang valid (contoh: nama@email.com).');
       return;
     }
     if (Number.isNaN(year) || year < 1960 || year > 2030) {
@@ -94,6 +124,7 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
       const privRef = doc(db, 'members_private', user.uid);
 
       const trimmedNickname = nickname.trim().slice(0, 40);
+      const safePhotoURL = photoURL.trim().slice(0, 26000);
 
       if (!isEditing) {
         batch.set(pubRef, {
@@ -105,7 +136,7 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
           businessName: businessName.trim().slice(0, 80),
           bio: bio.trim().slice(0, 240),
           cityArea: cityArea.trim().slice(0, 80) || 'Bogor',
-          photoURL: (user.photoURL || '').slice(0, 500),
+          photoURL: safePhotoURL,
           verificationStatus: 'pending',
           role: 'member',
           joinedAt: serverTimestamp(),
@@ -117,6 +148,7 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
           fullName: name.slice(0, 100),
           nickname: trimmedNickname,
           email: (user.email || '').slice(0, 120),
+          contactEmail: emailClean,
           whatsapp: waClean,
           angkatan: year,
           jurusan: resolvedJurusan.slice(0, 60),
@@ -135,7 +167,7 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
           businessName: businessName.trim().slice(0, 80),
           bio: bio.trim().slice(0, 240),
           cityArea: cityArea.trim().slice(0, 80) || 'Bogor',
-          photoURL: (existingProfile?.photoURL || user.photoURL || '').slice(0, 500),
+          photoURL: safePhotoURL,
           updatedAt: serverTimestamp(),
         });
 
@@ -143,10 +175,16 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
           batch.update(privRef, {
             fullName: name.slice(0, 100),
             nickname: trimmedNickname,
+            contactEmail: emailClean,
             whatsapp: waClean,
             angkatan: year,
             jurusan: resolvedJurusan.slice(0, 60),
             proofNote: proof.slice(0, 300),
+            updatedAt: serverTimestamp(),
+          });
+        } else if (existingPrivate && existingPrivate.verificationStatus === 'verified') {
+          batch.update(privRef, {
+            contactEmail: emailClean,
             updatedAt: serverTimestamp(),
           });
         }
@@ -208,6 +246,57 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
             </div>
           )}
 
+          <div className="flex items-center gap-4 p-3.5 rounded-2xl bg-[#F5F7F5] border border-[#DCE3DE]">
+            <div className="w-16 h-16 rounded-2xl bg-[#EEF5F1] border border-[#C6DDD0] text-[#0F3D2B] font-display font-bold text-lg flex items-center justify-center shrink-0 overflow-hidden">
+              {photoURL ? (
+                <img
+                  src={photoURL}
+                  alt={fullName || 'Foto profil'}
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                getInitials(fullName || user.displayName || 'AL')
+              )}
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-medium text-[#10291F]">
+                Foto Profil <span className="text-xs text-[#53685E] font-normal">(opsional)</span>
+              </p>
+              <p className="text-[11px] text-[#53685E] mt-0.5">
+                JPG, PNG, atau WebP. Otomatis dipotong persegi &amp; dikompres ringan.
+              </p>
+              <div className="mt-2 flex flex-wrap items-center gap-2">
+                <input
+                  ref={photoInputRef}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={handlePhotoChange}
+                  className="hidden"
+                />
+                <button
+                  type="button"
+                  disabled={uploadingPhoto}
+                  onClick={() => photoInputRef.current?.click()}
+                  className="inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-lg bg-white border border-[#CBD5CF] text-xs font-medium text-[#0F3D2B] hover:bg-[#EEF5F1] disabled:opacity-50"
+                >
+                  <Camera className="w-3.5 h-3.5" />
+                  {uploadingPhoto ? 'Memproses...' : photoURL ? 'Ganti Foto' : 'Unggah Foto'}
+                </button>
+                {photoURL && (
+                  <button
+                    type="button"
+                    onClick={() => setPhotoURL('')}
+                    className="inline-flex items-center gap-1 min-h-[36px] px-2.5 rounded-lg bg-white border border-[#FECACA] text-xs font-medium text-[#991B1B] hover:bg-[#FEF2F2]"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    Hapus
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
               <label className="block text-sm font-medium text-[#10291F] mb-1">Nama Lengkap</label>
@@ -234,6 +323,21 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
                 className="w-full min-h-[44px] px-3.5 rounded-xl bg-white border border-[#CBD5CF] text-[#10291F] placeholder:text-[#72847B] text-sm focus:outline-none focus:border-[#0F3D2B]"
               />
             </div>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-[#10291F] mb-1">
+              Email Aktif <span className="text-xs text-[#53685E] font-normal">(privat)</span>
+            </label>
+            <input
+              type="email"
+              required
+              maxLength={120}
+              value={contactEmail}
+              onChange={(e) => setContactEmail(e.target.value)}
+              placeholder="nama@email.com"
+              className="w-full min-h-[44px] px-3.5 rounded-xl bg-white border border-[#CBD5CF] text-[#10291F] placeholder:text-[#72847B] text-sm focus:outline-none focus:border-[#0F3D2B]"
+            />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -368,7 +472,7 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
             </button>
             <button
               type="submit"
-              disabled={saving}
+              disabled={saving || uploadingPhoto}
               className="min-h-[44px] px-6 rounded-xl bg-[#D4AF37] text-[#0B1F17] font-semibold text-sm hover:bg-[#E2C158] disabled:opacity-50"
             >
               {saving ? 'Mengirim...' : isEditing ? 'Simpan Profil' : 'Kirim Pendaftaran'}
