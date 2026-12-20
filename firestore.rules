@@ -159,6 +159,12 @@ service cloud.firestore {
       return val is string && val.size() >= 5 && val.size() <= 90000;
     }
 
+    function isValidAffiliateLink(val) {
+      return val is string &&
+        val.size() <= 500 &&
+        (val.size() == 0 || val.matches('^https?://.*'));
+    }
+
     function isValidListing(data) {
       return data.keys().hasAll([
           'sellerUid', 'sellerName', 'sellerAngkatan', 'sellerJurusan', 'title',
@@ -169,7 +175,7 @@ service cloud.firestore {
         data.keys().hasOnly([
           'sellerUid', 'sellerName', 'sellerAngkatan', 'sellerJurusan', 'title',
           'description', 'price', 'category', 'condition', 'paymentMethod',
-          'shippingMethods', 'codArea', 'contactWa', 'photos', 'isCollage', 'status',
+          'shippingMethods', 'codArea', 'contactWa', 'affiliateLink', 'photos', 'isCollage', 'status',
           'ordersCount', 'likesCount', 'createdAt', 'updatedAt'
         ]) &&
         isValidId(data.sellerUid) &&
@@ -185,6 +191,7 @@ service cloud.firestore {
         (!('shippingMethods' in data) || isValidShippingMethods(data.shippingMethods)) &&
         data.codArea is string && data.codArea.size() >= 3 && data.codArea.size() <= 100 &&
         data.contactWa is string && data.contactWa.size() <= 20 && (data.contactWa.size() == 0 || data.contactWa.matches('^[0-9]+$')) &&
+        (!('affiliateLink' in data) || isValidAffiliateLink(data.affiliateLink)) &&
         data.photos is list && data.photos.size() >= 1 && data.photos.size() <= 3 &&
         isValidPhotoSlot(data.photos[0]) &&
         (data.photos.size() < 2 || isValidPhotoSlot(data.photos[1])) &&
@@ -301,20 +308,20 @@ service cloud.firestore {
       allow list: if resource.data.verificationStatus == 'verified' || isAdmin();
       allow create: if isVerifiedEmail() &&
         isValidId(uid) &&
-        isOwner(uid) &&
         isValidPublicProfile(incoming()) &&
-        incoming().uid == request.auth.uid &&
-        incoming().verificationStatus == 'pending' &&
-        incoming().role == 'member' &&
+        incoming().uid == uid &&
         incoming().joinedAt == request.time &&
-        incoming().updatedAt == request.time;
+        incoming().updatedAt == request.time && (
+          (isOwner(uid) && incoming().verificationStatus == 'pending' && incoming().role == 'member') ||
+          (isAdmin() && incoming().role == 'member')
+        );
       allow update: if isVerifiedEmail() &&
         isValidId(uid) &&
         isValidPublicProfile(incoming()) &&
         incoming().uid == existing().uid &&
         incoming().joinedAt == existing().joinedAt &&
         incoming().updatedAt == request.time && (
-          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['verificationStatus', 'role', 'updatedAt'])) ||
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'nickname', 'angkatan', 'jurusan', 'businessName', 'bio', 'cityArea', 'photoURL', 'verificationStatus', 'role', 'updatedAt'])) ||
           (isOwner(uid) && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'nickname', 'angkatan', 'jurusan', 'businessName', 'bio', 'cityArea', 'photoURL', 'updatedAt']))
         );
       allow delete: if isAdmin() && isValidId(uid);
@@ -326,14 +333,16 @@ service cloud.firestore {
       allow list: if isAdmin();
       allow create: if isVerifiedEmail() &&
         isValidId(uid) &&
-        isOwner(uid) &&
         isValidMemberPrivate(incoming()) &&
-        incoming().uid == request.auth.uid &&
-        incoming().email == request.auth.token.email &&
-        incoming().verificationStatus == 'pending' &&
-        incoming().adminNote == '' &&
+        incoming().uid == uid &&
         incoming().createdAt == request.time &&
-        incoming().updatedAt == request.time;
+        incoming().updatedAt == request.time && (
+          (isOwner(uid) &&
+            incoming().email == request.auth.token.email &&
+            incoming().verificationStatus == 'pending' &&
+            incoming().adminNote == '') ||
+          (isAdmin() && isValidEmail(incoming().email))
+        );
       allow update: if isVerifiedEmail() &&
         isValidId(uid) &&
         isValidMemberPrivate(incoming()) &&
@@ -341,7 +350,7 @@ service cloud.firestore {
         incoming().email == existing().email &&
         incoming().createdAt == existing().createdAt &&
         incoming().updatedAt == request.time && (
-          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['verificationStatus', 'adminNote', 'updatedAt'])) ||
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'nickname', 'contactEmail', 'whatsapp', 'angkatan', 'jurusan', 'proofNote', 'verificationStatus', 'adminNote', 'updatedAt'])) ||
           (isOwner(uid) && existing().verificationStatus != 'verified' && incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'nickname', 'contactEmail', 'whatsapp', 'angkatan', 'jurusan', 'proofNote', 'updatedAt'])) ||
           (isOwner(uid) && existing().verificationStatus == 'verified' && incoming().diff(existing()).affectedKeys().hasOnly(['contactEmail', 'updatedAt']))
         );
@@ -368,13 +377,17 @@ service cloud.firestore {
         incoming().sellerUid == existing().sellerUid &&
         incoming().createdAt == existing().createdAt &&
         incoming().updatedAt == request.time && (
-          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])) ||
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'description', 'price', 'category', 'condition',
+            'paymentMethod', 'shippingMethods', 'codArea', 'contactWa', 'affiliateLink', 'photos', 'isCollage',
+            'status', 'updatedAt'
+          ])) ||
           (isOwner(existing().sellerUid) &&
             existing().status != 'removed' &&
             incoming().status in ['active', 'sold'] &&
             incoming().diff(existing()).affectedKeys().hasOnly([
               'title', 'description', 'price', 'category', 'condition',
-              'paymentMethod', 'shippingMethods', 'codArea', 'contactWa', 'photos', 'isCollage',
+              'paymentMethod', 'shippingMethods', 'codArea', 'contactWa', 'affiliateLink', 'photos', 'isCollage',
               'status', 'updatedAt'
             ]))
         );

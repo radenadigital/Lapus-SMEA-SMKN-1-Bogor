@@ -90,6 +90,7 @@
         },
         "codArea": { "type": "string", "minLength": 3, "maxLength": 100 },
         "contactWa": { "type": "string", "minLength": 0, "maxLength": 20 },
+        "affiliateLink": { "type": "string", "minLength": 0, "maxLength": 500, "pattern": "^(https?://.*)?$" },
         "photos": { "type": "array", "description": "1 to 3 image URLs or compressed JPEG/WebP data URLs (collage allowed)." },
         "isCollage": { "type": "boolean" },
         "status": { "type": "string", "enum": ["active", "sold", "removed"] },

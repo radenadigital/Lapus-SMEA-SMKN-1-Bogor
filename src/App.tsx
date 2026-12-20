@@ -354,10 +354,20 @@ export default function App() {
                 )}
               </button>
             ))}
+            {user && (
+              <button
+                type="button"
+                onClick={handleSignOut}
+                className="inline-flex items-center gap-1.5 py-2 whitespace-nowrap shrink-0 text-[#B7C8BF] hover:text-[#F6F2E7] transition-colors"
+              >
+                <LogOut className="w-4 h-4" />
+                Keluar
+              </button>
+            )}
           </nav>
 
-          {/* Zone 3: Single primary action */}
-          <div className="flex items-center shrink-0">
+          {/* Zone 3: Single primary action (+ compact mobile sign-out) */}
+          <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={handlePrimaryCta}
@@ -365,6 +375,17 @@ export default function App() {
             >
               {primaryCtaLabel}
             </button>
+            {user && (
+              <button
+                type="button"
+                onClick={handleSignOut}
+                aria-label="Keluar"
+                title="Keluar"
+                className="lg:hidden min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl border border-[#2D5E49] text-[#B7C8BF] hover:text-[#F6F2E7] hover:bg-[#18392B] transition-colors shrink-0"
+              >
+                <LogOut className="w-4 h-4" />
+              </button>
+            )}
           </div>
         </div>
       </header>
@@ -654,15 +675,6 @@ export default function App() {
                         )}
                       </div>
                     </div>
-
-                    <button
-                      type="button"
-                      onClick={handleSignOut}
-                      className="inline-flex items-center justify-center gap-2 min-h-[40px] px-4 rounded-xl bg-white border border-[#CBD5CF] text-xs font-medium text-[#354B41] hover:bg-[#F3F6F4] hover:text-[#10291F] shrink-0"
-                    >
-                      <LogOut className="w-4 h-4" />
-                      Keluar
-                    </button>
                   </div>
 
                   {/* Verification State Notice */}
@@ -997,6 +1009,14 @@ export default function App() {
           listings={listings}
           onClose={() => setShowAdminPanel(false)}
           onDataUpdated={refreshAll}
+          onCreateListing={() => {
+            setEditingListing(null);
+            setShowCreateModal(true);
+          }}
+          onEditListing={(item) => {
+            setEditingListing(item);
+            setShowCreateModal(true);
+          }}
         />
       )}
     </div>

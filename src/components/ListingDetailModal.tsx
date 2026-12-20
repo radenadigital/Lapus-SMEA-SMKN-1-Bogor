@@ -15,6 +15,7 @@ import {
   BadgeCheck,
   ChevronLeft,
   ChevronRight,
+  ExternalLink,
   MapPin,
   MessageCircle,
   Send,
@@ -440,6 +441,18 @@ export const ListingDetailModal: React.FC<ListingDetailModalProps> = ({
               <p className="mt-4 text-sm text-[#2A3F35] leading-relaxed whitespace-pre-line">
                 {listing.description}
               </p>
+
+              {listing.affiliateLink && /^https?:\/\//i.test(listing.affiliateLink) && (
+                <a
+                  href={listing.affiliateLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-4 inline-flex items-center justify-center gap-2 min-h-[44px] px-4 rounded-xl bg-[#EEF5F1] border border-[#0F3D2B]/30 text-sm font-semibold text-[#0F3D2B] hover:bg-[#E0EDE5] transition-colors"
+                >
+                  <ExternalLink className="w-4 h-4 text-[#8C6B14] shrink-0" />
+                  Buka Link Produk / Affiliate
+                </a>
+              )}
 
               {feedback && (
                 <div className="mt-4 p-3 rounded-xl bg-[#EEF5F1] text-[#0F3D2B] border border-[#C6DDD0] text-xs leading-relaxed">

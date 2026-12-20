@@ -47,6 +47,7 @@ export const CreateListingModal: React.FC<CreateListingModalProps> = ({
   );
   const [codArea, setCodArea] = useState(editing?.codArea || profile.cityArea || 'Kota Bogor');
   const [contactWa, setContactWa] = useState(editing?.contactWa || '');
+  const [affiliateLink, setAffiliateLink] = useState(editing?.affiliateLink || '');
   const [description, setDescription] = useState(editing?.description || '');
   const [photos, setPhotos] = useState<string[]>(editing?.photos || []);
   const [isCollage, setIsCollage] = useState(editing?.isCollage || false);
@@ -165,6 +166,15 @@ export const CreateListingModal: React.FC<CreateListingModalProps> = ({
       setErrorMsg('Nomor WA usaha tidak valid (minimal 8 digit).');
       return;
     }
+    const trimmedLink = affiliateLink.trim();
+    if (trimmedLink && !/^https?:\/\/\S+$/i.test(trimmedLink)) {
+      setErrorMsg('Link affiliate harus diawali http:// atau https:// (contoh: https://shopee.co.id/...).');
+      return;
+    }
+    if (trimmedLink.length > 500) {
+      setErrorMsg('Link affiliate maksimal 500 karakter.');
+      return;
+    }
     if (photos.length < 1 || photos.length > 3) {
       setErrorMsg('Unggah minimal 1 foto dan maksimal 3 foto per iklan.');
       return;
@@ -183,6 +193,7 @@ export const CreateListingModal: React.FC<CreateListingModalProps> = ({
           shippingMethods,
           codArea: trimmedArea.slice(0, 100),
           contactWa: cleanWa,
+          affiliateLink: trimmedLink,
           photos: photos.slice(0, 3),
           isCollage,
           updatedAt: serverTimestamp(),
@@ -202,6 +213,7 @@ export const CreateListingModal: React.FC<CreateListingModalProps> = ({
           shippingMethods,
           codArea: trimmedArea.slice(0, 100),
           contactWa: cleanWa,
+          affiliateLink: trimmedLink,
           photos: photos.slice(0, 3),
           isCollage,
           status: 'active',
@@ -231,7 +243,7 @@ export const CreateListingModal: React.FC<CreateListingModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/65 backdrop-blur-sm p-0 sm:p-4"
+      className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/65 backdrop-blur-sm p-0 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-label={editing ? 'Edit postingan lapak' : 'Pasang produk/jasa baru'}
@@ -474,6 +486,23 @@ export const CreateListingModal: React.FC<CreateListingModalProps> = ({
                 className="w-full min-h-[44px] px-3.5 rounded-xl bg-white border border-[#CBD5CF] text-[#10291F] placeholder:text-[#72847B] text-sm tabular-nums focus:outline-none focus:border-[#0F3D2B]"
               />
             </div>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-[#10291F] mb-1">
+              Link Produk / Affiliate <span className="text-xs font-normal text-[#53685E]">(opsional)</span>
+            </label>
+            <input
+              type="url"
+              maxLength={500}
+              value={affiliateLink}
+              onChange={(e) => setAffiliateLink(e.target.value)}
+              placeholder="https://shopee.co.id/... atau link produk affiliate"
+              className="w-full min-h-[44px] px-3.5 rounded-xl bg-white border border-[#CBD5CF] text-[#10291F] placeholder:text-[#72847B] text-sm focus:outline-none focus:border-[#0F3D2B]"
+            />
+            <p className="mt-1 text-[11px] text-[#53685E]">
+              Isi jika menjual produk affiliate agar pembeli bisa langsung membuka tautan produk.
+            </p>
           </div>
 
           <div>

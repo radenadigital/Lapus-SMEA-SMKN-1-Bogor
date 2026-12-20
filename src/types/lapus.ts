@@ -140,6 +140,7 @@ export interface Listing {
   shippingMethods?: ShippingMethod[];
   codArea: string;
   contactWa: string;
+  affiliateLink?: string;
   photos: string[];
   isCollage: boolean;
   status: ListingStatus;
