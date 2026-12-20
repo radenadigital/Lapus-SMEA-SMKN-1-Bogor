@@ -208,13 +208,13 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/72 backdrop-blur-sm p-0 sm:p-4"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/65 backdrop-blur-sm p-0 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-label="Panel Admin LAPUS"
     >
-      <div className="w-full sm:max-w-3xl max-h-[92vh] bg-[#122D22] rounded-t-3xl sm:rounded-2xl overflow-hidden flex flex-col border border-[#244F3C]">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-[#244F3C]">
+      <div className="w-full sm:max-w-3xl max-h-[92vh] bg-white rounded-t-3xl sm:rounded-2xl overflow-hidden flex flex-col border border-[#DCE3DE] shadow-2xl">
+        <div className="flex items-center justify-between px-5 py-4 bg-[#0B1F17] border-b border-[#D4AF37]/25">
           <div className="flex items-center gap-2.5">
             <ShieldCheck className="w-5 h-5 text-[#E2C158]" />
             <div>
@@ -232,13 +232,13 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           </button>
         </div>
 
-        <div className="px-5 pt-4 flex items-center gap-1 bg-[#122D22]">
-          <div className="flex items-center gap-1 p-1 bg-[#18392B] rounded-xl w-full sm:w-auto">
+        <div className="px-5 pt-4 flex items-center gap-1 bg-white">
+          <div className="flex items-center gap-1 p-1 bg-[#F0F4F1] rounded-xl w-full sm:w-auto">
             <button
               type="button"
               onClick={() => setTab('verifikasi')}
               className={`flex-1 sm:flex-initial min-h-[38px] px-4 rounded-lg text-xs font-medium whitespace-nowrap ${
-                tab === 'verifikasi' ? 'bg-[#D4AF37] text-[#0B1F17] font-semibold shadow-sm' : 'text-[#B7C8BF]'
+                tab === 'verifikasi' ? 'bg-white text-[#0F3D2B] font-semibold shadow-sm' : 'text-[#53685E]'
               }`}
             >
               Verifikasi ({pendingCount})
@@ -247,7 +247,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
               type="button"
               onClick={() => setTab('lapak')}
               className={`flex-1 sm:flex-initial min-h-[38px] px-4 rounded-lg text-xs font-medium whitespace-nowrap ${
-                tab === 'lapak' ? 'bg-[#D4AF37] text-[#0B1F17] font-semibold shadow-sm' : 'text-[#B7C8BF]'
+                tab === 'lapak' ? 'bg-white text-[#0F3D2B] font-semibold shadow-sm' : 'text-[#53685E]'
               }`}
             >
               Moderasi Lapak
@@ -256,7 +256,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
               type="button"
               onClick={() => setTab('pengaturan')}
               className={`flex-1 sm:flex-initial min-h-[38px] px-4 rounded-lg text-xs font-medium whitespace-nowrap ${
-                tab === 'pengaturan' ? 'bg-[#D4AF37] text-[#0B1F17] font-semibold shadow-sm' : 'text-[#B7C8BF]'
+                tab === 'pengaturan' ? 'bg-white text-[#0F3D2B] font-semibold shadow-sm' : 'text-[#53685E]'
               }`}
             >
               WA Admin & Data
@@ -264,19 +264,19 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-5 space-y-4">
+        <div className="flex-1 overflow-y-auto p-5 space-y-4 bg-[#F7F9F7]">
           {notice && (
-            <div className="p-3 rounded-xl bg-[#18392B] text-[#F2D88A] border border-[#D4AF37]/30 text-xs">{notice}</div>
+            <div className="p-3 rounded-xl bg-[#EEF5F1] text-[#0F3D2B] border border-[#C6DDD0] text-xs">{notice}</div>
           )}
           {errorMsg && (
-            <div className="p-3 rounded-xl bg-[#351919] text-[#F9B4B4] border border-[#8F3A3A]/50 text-xs">{errorMsg}</div>
+            <div className="p-3 rounded-xl bg-[#FEF2F2] text-[#991B1B] border border-[#FECACA] text-xs">{errorMsg}</div>
           )}
 
           {tab === 'verifikasi' && (
             loadingMembers ? (
-              <p className="text-sm text-[#B7C8BF]">Memuat antrean pendaftaran alumni...</p>
+              <p className="text-sm text-[#53685E]">Memuat antrean pendaftaran alumni...</p>
             ) : members.length === 0 ? (
-              <div className="p-8 rounded-2xl bg-[#0B1F17] border border-[#244F3C] text-center text-sm text-[#B7C8BF]">
+              <div className="p-8 rounded-2xl bg-white border border-[#DCE3DE] text-center text-sm text-[#53685E]">
                 Belum ada pendaftaran alumni masuk.
               </div>
             ) : (
@@ -284,27 +284,27 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 {members.map((m) => (
                   <div
                     key={m.uid}
-                    className="rounded-2xl border border-[#244F3C] p-4 bg-[#122D22] space-y-2.5"
+                    className="rounded-2xl border border-[#DCE3DE] p-4 bg-white space-y-2.5"
                   >
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div>
-                        <p className="font-display text-sm font-semibold text-[#F6F2E7]">
+                        <p className="font-display text-sm font-semibold text-[#10291F]">
                           {m.fullName}
                           {m.nickname ? (
-                            <span className="text-[#E2C158] font-normal"> ({m.nickname})</span>
+                            <span className="text-[#8C6B14] font-normal"> ({m.nickname})</span>
                           ) : null}
                         </p>
-                        <p className="text-xs text-[#B7C8BF] tabular-nums">
+                        <p className="text-xs text-[#53685E] tabular-nums">
                           Angkatan {m.angkatan} · {m.jurusan} · {m.email}
                         </p>
                       </div>
                       <span
                         className={`text-xs font-semibold ${
                           m.verificationStatus === 'verified'
-                            ? 'text-[#E2C158]'
+                            ? 'text-[#0F3D2B]'
                             : m.verificationStatus === 'rejected'
-                              ? 'text-[#F9A8A8]'
-                              : 'text-[#F2D88A]'
+                              ? 'text-[#991B1B]'
+                              : 'text-[#8C6B14]'
                         }`}
                       >
                         {m.verificationStatus === 'verified'
@@ -315,7 +315,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       </span>
                     </div>
 
-                    <p className="text-xs text-[#DDE6E0] bg-[#0B1F17] rounded-xl p-3">
+                    <p className="text-xs text-[#2A3F35] bg-[#F5F7F5] border border-[#E3E9E5] rounded-xl p-3">
                       <strong>Bukti Alumni:</strong> {m.proofNote}
                     </p>
 
@@ -325,7 +325,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       value={noteDraft[m.uid] ?? m.adminNote ?? ''}
                       onChange={(e) => setNoteDraft((prev) => ({ ...prev, [m.uid]: e.target.value }))}
                       placeholder="Catatan admin (opsional, terlihat oleh pendaftar)"
-                      className="w-full min-h-[38px] px-3 rounded-lg bg-[#0B1F17] border border-[#244F3C] text-[#F6F2E7] placeholder:text-[#7E9A8C] text-xs"
+                      className="w-full min-h-[38px] px-3 rounded-lg bg-white border border-[#CBD5CF] text-[#10291F] placeholder:text-[#72847B] text-xs"
                     />
 
                     <div className="flex flex-wrap gap-2">
@@ -336,9 +336,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                         )}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-lg bg-transparent border border-[#244F3C] text-xs font-medium text-[#F6F2E7]"
+                        className="inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-lg bg-white border border-[#CBD5CF] text-xs font-medium text-[#0F3D2B] hover:bg-[#EEF5F1]"
                       >
-                        <MessageCircle className="w-3.5 h-3.5 text-[#E2C158]" />
+                        <MessageCircle className="w-3.5 h-3.5 text-[#0F3D2B]" />
                         Cek via WA
                       </a>
                       {m.verificationStatus !== 'verified' && (
@@ -346,7 +346,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                           type="button"
                           disabled={busyUid === m.uid}
                           onClick={() => handleSetVerification(m, 'verified')}
-                          className="inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-lg bg-[#D4AF37] text-[#0B1F17] font-semibold text-xs font-medium disabled:opacity-50"
+                          className="inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-lg bg-[#D4AF37] text-[#0B1F17] font-semibold text-xs hover:bg-[#E2C158] disabled:opacity-50"
                         >
                           <Check className="w-3.5 h-3.5" />
                           Setujui Alumni
@@ -357,7 +357,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                           type="button"
                           disabled={busyUid === m.uid}
                           onClick={() => handleSetVerification(m, 'rejected')}
-                          className="min-h-[36px] px-3 rounded-lg border border-[#244F3C] text-[#F9A8A8] text-xs font-medium disabled:opacity-50"
+                          className="min-h-[36px] px-3 rounded-lg border border-[#FECACA] bg-[#FEF2F2] text-[#991B1B] text-xs font-medium disabled:opacity-50"
                         >
                           Minta Revisi / Tolak
                         </button>
@@ -372,16 +372,16 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           {tab === 'lapak' && (
             <div className="space-y-2.5">
               {listings.length === 0 ? (
-                <p className="text-sm text-[#B7C8BF]">Belum ada postingan lapak aktif.</p>
+                <p className="text-sm text-[#53685E]">Belum ada postingan lapak aktif.</p>
               ) : (
                 listings.map((item) => (
                   <div
                     key={item.id}
-                    className="flex items-center justify-between gap-3 p-3.5 rounded-xl border border-[#244F3C] bg-[#122D22]"
+                    className="flex items-center justify-between gap-3 p-3.5 rounded-xl border border-[#DCE3DE] bg-white"
                   >
                     <div className="min-w-0">
-                      <p className="text-sm font-medium text-[#F6F2E7] truncate">{item.title}</p>
-                      <p className="text-xs text-[#B7C8BF] truncate">
+                      <p className="text-sm font-medium text-[#10291F] truncate">{item.title}</p>
+                      <p className="text-xs text-[#53685E] truncate">
                         {item.sellerName} (Angk. {item.sellerAngkatan}) · {item.status}
                       </p>
                     </div>
@@ -390,7 +390,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       onClick={() =>
                         handleModerateListing(item.id, item.status === 'removed' ? 'active' : 'removed')
                       }
-                      className="inline-flex items-center gap-1 min-h-[36px] px-3 rounded-lg bg-transparent border border-[#244F3C] text-xs font-medium text-[#F9A8A8] shrink-0"
+                      className="inline-flex items-center gap-1 min-h-[36px] px-3 rounded-lg bg-[#FEF2F2] border border-[#FECACA] text-xs font-medium text-[#991B1B] shrink-0"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                       {item.status === 'removed' ? 'Pulihkan' : 'Takedown'}
@@ -402,41 +402,41 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           )}
 
           {tab === 'pengaturan' && (
-            <div className="space-y-6">
+            <div className="space-y-6 bg-white rounded-2xl border border-[#DCE3DE] p-5">
               <form onSubmit={handleSaveSettings} className="space-y-3.5">
                 <div>
-                  <label className="block text-xs font-medium text-[#F6F2E7] mb-1">Nama Grup</label>
+                  <label className="block text-xs font-medium text-[#10291F] mb-1">Nama Grup</label>
                   <input
                     type="text"
                     required
                     value={groupName}
                     onChange={(e) => setGroupName(e.target.value)}
-                    className="w-full min-h-[42px] px-3.5 rounded-xl bg-[#0B1F17] border border-[#244F3C] text-[#F6F2E7] placeholder:text-[#7E9A8C] text-sm"
+                    className="w-full min-h-[42px] px-3.5 rounded-xl bg-white border border-[#CBD5CF] text-[#10291F] placeholder:text-[#72847B] text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#F6F2E7] mb-1">Deskripsi Singkat</label>
+                  <label className="block text-xs font-medium text-[#10291F] mb-1">Deskripsi Singkat</label>
                   <input
                     type="text"
                     required
                     value={groupTagline}
                     onChange={(e) => setGroupTagline(e.target.value)}
-                    className="w-full min-h-[42px] px-3.5 rounded-xl bg-[#0B1F17] border border-[#244F3C] text-[#F6F2E7] placeholder:text-[#7E9A8C] text-sm"
+                    className="w-full min-h-[42px] px-3.5 rounded-xl bg-white border border-[#CBD5CF] text-[#10291F] placeholder:text-[#72847B] text-sm"
                   />
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-medium text-[#F6F2E7] mb-1">Nama Admin</label>
+                    <label className="block text-xs font-medium text-[#10291F] mb-1">Nama Admin</label>
                     <input
                       type="text"
                       required
                       value={adminName}
                       onChange={(e) => setAdminName(e.target.value)}
-                      className="w-full min-h-[42px] px-3.5 rounded-xl bg-[#0B1F17] border border-[#244F3C] text-[#F6F2E7] placeholder:text-[#7E9A8C] text-sm"
+                      className="w-full min-h-[42px] px-3.5 rounded-xl bg-white border border-[#CBD5CF] text-[#10291F] placeholder:text-[#72847B] text-sm"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-[#F6F2E7] mb-1">
+                    <label className="block text-xs font-medium text-[#10291F] mb-1">
                       Nomor WA Melayang Admin
                     </label>
                     <input
@@ -445,43 +445,43 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       value={adminWhatsapp}
                       onChange={(e) => setAdminWhatsapp(e.target.value)}
                       placeholder="62812xxxxxxxx"
-                      className="w-full min-h-[42px] px-3.5 rounded-xl bg-[#0B1F17] border border-[#244F3C] text-[#F6F2E7] placeholder:text-[#7E9A8C] text-sm tabular-nums"
+                      className="w-full min-h-[42px] px-3.5 rounded-xl bg-white border border-[#CBD5CF] text-[#10291F] placeholder:text-[#72847B] text-sm tabular-nums"
                     />
                   </div>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#F6F2E7] mb-1">Aturan COD Grup</label>
+                  <label className="block text-xs font-medium text-[#10291F] mb-1">Aturan COD Grup</label>
                   <textarea
                     rows={2}
                     required
                     value={codGuidance}
                     onChange={(e) => setCodGuidance(e.target.value)}
-                    className="w-full p-3.5 rounded-xl bg-[#0B1F17] border border-[#244F3C] text-[#F6F2E7] placeholder:text-[#7E9A8C] text-sm"
+                    className="w-full p-3.5 rounded-xl bg-white border border-[#CBD5CF] text-[#10291F] placeholder:text-[#72847B] text-sm"
                   />
                 </div>
                 <button
                   type="submit"
                   disabled={savingSettings}
-                  className="min-h-[44px] px-5 rounded-xl bg-[#D4AF37] text-[#0B1F17] font-semibold text-sm font-medium disabled:opacity-50"
+                  className="min-h-[44px] px-5 rounded-xl bg-[#D4AF37] text-[#0B1F17] font-semibold text-sm hover:bg-[#E2C158] disabled:opacity-50"
                 >
                   {savingSettings ? 'Menyimpan...' : 'Simpan Pengaturan Grup'}
                 </button>
               </form>
 
-              <div className="pt-5 border-t border-[#244F3C]">
-                <h3 className="font-display text-sm font-semibold text-[#F6F2E7]">
+              <div className="pt-5 border-t border-[#E6ECE8]">
+                <h3 className="font-display text-sm font-semibold text-[#10291F]">
                   Contoh Katalog Awal
                 </h3>
-                <p className="mt-1 text-xs text-[#B7C8BF]">
+                <p className="mt-1 text-xs text-[#53685E]">
                   Muat 5 contoh produk alumni Bogor (Lapis Talas, Batik Bogor, Kopi Salak, Tas Rajut, Dimsum) dan 3 diskusi awal agar etalase langsung siap dipresentasikan ke anggota grup WA.
                 </p>
                 <button
                   type="button"
                   disabled={seeding}
                   onClick={handleSeedDemoData}
-                  className="mt-3 inline-flex items-center gap-2 min-h-[42px] px-4 rounded-xl border border-[#244F3C] bg-[#0B1F17] text-xs font-medium text-[#F6F2E7] hover:bg-[#18392B] disabled:opacity-50"
+                  className="mt-3 inline-flex items-center gap-2 min-h-[42px] px-4 rounded-xl border border-[#CBD5CF] bg-[#F5F7F5] text-xs font-medium text-[#0F3D2B] hover:bg-[#EEF5F1] disabled:opacity-50"
                 >
-                  <Database className="w-4 h-4 text-[#E2C158]" />
+                  <Database className="w-4 h-4 text-[#8C6B14]" />
                   {seeding ? 'Memuat Contoh Data...' : 'Muat Contoh Data Alumni'}
                 </button>
               </div>

@@ -17,9 +17,9 @@ export const ListingCard: React.FC<ListingCardProps> = ({ listing, onSelect }) =
     <button
       type="button"
       onClick={() => onSelect(listing)}
-      className="group text-left w-full flex flex-col bg-[#122D22] border border-[#244F3C] rounded-2xl overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D4AF37]/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]"
+      className="group text-left w-full flex flex-col bg-white border border-[#DCE3DE] rounded-2xl overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0F3D2B]/50 hover:shadow-md hover:shadow-[#0B1F17]/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]"
     >
-      <div className="relative aspect-[4/3] w-full bg-[#18392B] overflow-hidden">
+      <div className="relative aspect-[4/3] w-full bg-[#EDF1EE] overflow-hidden">
         {!imgError && cover ? (
           <img
             src={cover}
@@ -30,14 +30,14 @@ export const ListingCard: React.FC<ListingCardProps> = ({ listing, onSelect }) =
             loading="lazy"
           />
         ) : (
-          <div className="w-full h-full flex flex-col items-center justify-center p-4 bg-gradient-to-br from-[#18392B] to-[#0B1F17] text-[#B7C8BF]">
-            <ShoppingBag className="w-8 h-8 mb-2 text-[#D4AF37]/70" />
+          <div className="w-full h-full flex flex-col items-center justify-center p-4 bg-gradient-to-br from-[#EEF5F1] to-[#E2ECE6] text-[#4F6359]">
+            <ShoppingBag className="w-8 h-8 mb-2 text-[#0F3D2B]/50" />
             <span className="text-xs font-medium text-center line-clamp-2">{listing.title}</span>
           </div>
         )}
 
         {listing.status === 'sold' && (
-          <div className="absolute inset-0 bg-[#0B1F17]/70 flex items-center justify-center">
+          <div className="absolute inset-0 bg-[#0B1F17]/65 flex items-center justify-center">
             <span className="px-3 py-1 rounded-lg bg-[#D4AF37] text-[#0B1F17] text-xs font-semibold">
               Terjual
             </span>
@@ -53,25 +53,25 @@ export const ListingCard: React.FC<ListingCardProps> = ({ listing, onSelect }) =
       </div>
 
       <div className="p-4 flex flex-col flex-1">
-        <div className="flex items-center gap-1.5 text-xs text-[#B7C8BF] truncate">
+        <div className="flex items-center gap-1.5 text-xs text-[#53685E] truncate">
           <span className="truncate">{listing.category}</span>
           <span aria-hidden="true">·</span>
           <span className="shrink-0">{listing.condition}</span>
         </div>
 
-        <h3 className="mt-1.5 font-display text-[15px] font-semibold text-[#F6F2E7] leading-snug line-clamp-2 min-h-[2.6em]">
+        <h3 className="mt-1.5 font-display text-[15px] font-semibold text-[#10291F] leading-snug line-clamp-2 min-h-[2.6em]">
           {listing.title}
         </h3>
 
-        <p className="mt-2 font-mono text-[15px] font-semibold text-[#E2C158] tabular-nums">
+        <p className="mt-2 font-mono text-[15px] font-semibold text-[#8C6B14] tabular-nums">
           {formatRupiah(listing.price)}
         </p>
 
-        <div className="mt-auto pt-3 border-t border-[#1D4232] flex items-center justify-between gap-2 text-xs text-[#B7C8BF]">
+        <div className="mt-auto pt-3 border-t border-[#E6ECE8] flex items-center justify-between gap-2 text-xs text-[#53685E]">
           <span className="truncate">
             {listing.sellerName} · Angk. {listing.sellerAngkatan}
           </span>
-          <span className="shrink-0 font-semibold text-[#D4AF37]">
+          <span className="shrink-0 font-semibold text-[#0F3D2B]">
             {(() => {
               const methods =
                 listing.shippingMethods && listing.shippingMethods.length > 0

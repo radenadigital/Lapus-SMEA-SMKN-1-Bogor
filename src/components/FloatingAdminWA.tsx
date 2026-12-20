@@ -163,54 +163,55 @@ export const FloatingAdminWA: React.FC<FloatingAdminWAProps> = ({
             if (e.target === e.currentTarget) onClose();
           }}
         >
-          <div className="w-full sm:max-w-lg max-h-[92vh] bg-[#122D22] rounded-t-3xl sm:rounded-2xl overflow-hidden flex flex-col border border-[#D4AF37]/35 shadow-2xl shadow-black/50">
-            <div className="w-10 h-1 bg-[#2C5E48] rounded-full mx-auto mt-3 sm:hidden" />
-
-            {/* Modal Header */}
-            <div className="flex items-start justify-between gap-4 px-5 py-4 border-b border-[#244F3C]">
-              <div className="flex items-center gap-3 min-w-0">
-                <img
-                  src="/assets/aistudio/Logo_Lapus_Heulang_52980828.jfif"
-                  alt="Logo LAPUS Heulang"
-                  className="w-10 h-10 rounded-xl object-cover border border-[#D4AF37]/40 shrink-0"
-                />
-                <div className="min-w-0">
-                  <h2 className="font-display text-base sm:text-lg font-bold text-[#F6F2E7] truncate">
-                    Hubungi {settings.adminName}
-                  </h2>
-                  <p className="mt-0.5 text-xs text-[#B7C8BF]">
-                    Formulir layanan resmi alumni SMEA/SMKN 1 Bogor
-                  </p>
+          <div className="w-full sm:max-w-lg max-h-[92vh] bg-white rounded-t-3xl sm:rounded-2xl overflow-hidden flex flex-col border border-[#DCE3DE] shadow-2xl shadow-black/35">
+            {/* Green Forest Modal Header */}
+            <div className="bg-[#0B1F17] border-b border-[#D4AF37]/25">
+              <div className="w-10 h-1 bg-[#2C5E48] rounded-full mx-auto mt-2.5 sm:hidden" />
+              <div className="flex items-start justify-between gap-4 px-5 py-4">
+                <div className="flex items-center gap-3 min-w-0">
+                  <img
+                    src="/assets/aistudio/Logo_Lapus_Heulang_52980828.jfif"
+                    alt="Logo LAPUS Heulang"
+                    className="w-10 h-10 rounded-xl object-cover border border-[#D4AF37]/40 shrink-0"
+                  />
+                  <div className="min-w-0">
+                    <h2 className="font-display text-base sm:text-lg font-bold text-[#F6F2E7] truncate">
+                      Hubungi {settings.adminName}
+                    </h2>
+                    <p className="mt-0.5 text-xs text-[#B7C8BF]">
+                      Formulir layanan resmi alumni SMEA/SMKN 1 Bogor
+                    </p>
+                  </div>
                 </div>
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg text-[#B7C8BF] hover:bg-[#18392B]"
+                  aria-label="Tutup formulir WA Admin"
+                >
+                  <X className="w-5 h-5" />
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={onClose}
-                className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg text-[#B7C8BF] hover:bg-[#18392B]"
-                aria-label="Tutup formulir WA Admin"
-              >
-                <X className="w-5 h-5" />
-              </button>
             </div>
 
             {/* Form Body */}
-            <div className="overflow-y-auto flex-1 p-5 space-y-4">
-              <div className="flex items-start gap-2.5 p-3 rounded-xl bg-[#18392B] border border-[#D4AF37]/25 text-xs text-[#F2D88A] leading-relaxed">
-                <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5 text-[#D4AF37]" />
+            <div className="overflow-y-auto flex-1 p-5 space-y-4 bg-white">
+              <div className="flex items-start gap-2.5 p-3 rounded-xl bg-[#EEF5F1] border border-[#C6DDD0] text-xs text-[#0F3D2B] leading-relaxed">
+                <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5 text-[#0F3D2B]" />
                 <span>
                   Isi data singkat di bawah agar pesan Anda terformat rapi dan cepat ditindaklanjuti oleh Admin saat masuk ke WhatsApp.
                 </span>
               </div>
 
               {errorMsg && (
-                <div className="p-3 rounded-xl bg-[#351919] border border-[#8F3A3A]/50 text-xs text-[#F9B4B4]">
+                <div className="p-3 rounded-xl bg-[#FEF2F2] border border-[#FECACA] text-xs text-[#991B1B]">
                   {errorMsg}
                 </div>
               )}
 
               <div>
-                <label className="block text-xs font-medium text-[#F6F2E7] mb-1">
-                  Nama Lengkap <span className="text-[#E2C158]">*</span>
+                <label className="block text-xs font-medium text-[#10291F] mb-1">
+                  Nama Lengkap <span className="text-[#8C6B14]">*</span>
                 </label>
                 <input
                   type="text"
@@ -221,13 +222,13 @@ export const FloatingAdminWA: React.FC<FloatingAdminWAProps> = ({
                     if (errorMsg) setErrorMsg(null);
                   }}
                   placeholder="Contoh: Budi Santoso"
-                  className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#0B1F17] border border-[#244F3C] text-sm text-[#F6F2E7] placeholder:text-[#7E9A8C] focus:outline-none focus:border-[#D4AF37]"
+                  className="w-full min-h-[44px] px-3.5 rounded-xl bg-white border border-[#CBD5CF] text-sm text-[#10291F] placeholder:text-[#72847B] focus:outline-none focus:border-[#0F3D2B]"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-[#F6F2E7] mb-1">
+                  <label className="block text-xs font-medium text-[#10291F] mb-1">
                     Angkatan
                   </label>
                   <input
@@ -237,17 +238,17 @@ export const FloatingAdminWA: React.FC<FloatingAdminWAProps> = ({
                     value={angkatan}
                     onChange={(e) => setAngkatan(e.target.value)}
                     placeholder="2005"
-                    className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#0B1F17] border border-[#244F3C] text-sm text-[#F6F2E7] placeholder:text-[#7E9A8C] tabular-nums focus:outline-none focus:border-[#D4AF37]"
+                    className="w-full min-h-[44px] px-3.5 rounded-xl bg-white border border-[#CBD5CF] text-sm text-[#10291F] placeholder:text-[#72847B] tabular-nums focus:outline-none focus:border-[#0F3D2B]"
                   />
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="block text-xs font-medium text-[#F6F2E7] mb-1">
+                  <label className="block text-xs font-medium text-[#10291F] mb-1">
                     Jurusan
                   </label>
                   <select
                     value={jurusan}
                     onChange={(e) => setJurusan(e.target.value)}
-                    className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#0B1F17] border border-[#244F3C] text-sm text-[#F6F2E7] focus:outline-none focus:border-[#D4AF37]"
+                    className="w-full min-h-[44px] px-3.5 rounded-xl bg-white border border-[#CBD5CF] text-sm text-[#10291F] focus:outline-none focus:border-[#0F3D2B]"
                   >
                     {JURUSAN_OPTIONS.map((j) => (
                       <option key={j} value={j}>
@@ -260,7 +261,7 @@ export const FloatingAdminWA: React.FC<FloatingAdminWAProps> = ({
 
               {jurusan === 'Lainnya' && (
                 <div>
-                  <label className="block text-xs font-medium text-[#F6F2E7] mb-1">
+                  <label className="block text-xs font-medium text-[#10291F] mb-1">
                     Ketik Nama Jurusan
                   </label>
                   <input
@@ -269,19 +270,19 @@ export const FloatingAdminWA: React.FC<FloatingAdminWAProps> = ({
                     value={customJurusan}
                     onChange={(e) => setCustomJurusan(e.target.value)}
                     placeholder="Contoh: Sekretaris / Tata Usaha / Perdagangan"
-                    className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#0B1F17] border border-[#244F3C] text-sm text-[#F6F2E7] placeholder:text-[#7E9A8C] focus:outline-none focus:border-[#D4AF37]"
+                    className="w-full min-h-[44px] px-3.5 rounded-xl bg-white border border-[#CBD5CF] text-sm text-[#10291F] placeholder:text-[#72847B] focus:outline-none focus:border-[#0F3D2B]"
                   />
                 </div>
               )}
 
               <div>
-                <label className="block text-xs font-medium text-[#F6F2E7] mb-1">
+                <label className="block text-xs font-medium text-[#10291F] mb-1">
                   Keperluan
                 </label>
                 <select
                   value={topic}
                   onChange={(e) => setTopic(e.target.value as AdminInquiryTopic)}
-                  className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#0B1F17] border border-[#244F3C] text-sm text-[#F6F2E7] focus:outline-none focus:border-[#D4AF37]"
+                  className="w-full min-h-[44px] px-3.5 rounded-xl bg-white border border-[#CBD5CF] text-sm text-[#10291F] focus:outline-none focus:border-[#0F3D2B]"
                 >
                   {ADMIN_TOPICS.map((item) => (
                     <option key={item} value={item}>
@@ -292,8 +293,8 @@ export const FloatingAdminWA: React.FC<FloatingAdminWAProps> = ({
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#F6F2E7] mb-1">
-                  Pesan Anda <span className="text-[#E2C158]">*</span>
+                <label className="block text-xs font-medium text-[#10291F] mb-1">
+                  Pesan Anda <span className="text-[#8C6B14]">*</span>
                 </label>
                 <textarea
                   rows={3}
@@ -304,37 +305,37 @@ export const FloatingAdminWA: React.FC<FloatingAdminWAProps> = ({
                     if (errorMsg) setErrorMsg(null);
                   }}
                   placeholder="Tuliskan pertanyaan, kendala, atau konfirmasi pendaftaran alumni..."
-                  className="w-full p-3.5 rounded-xl bg-[#0B1F17] border border-[#244F3C] text-sm text-[#F6F2E7] placeholder:text-[#7E9A8C] leading-relaxed focus:outline-none focus:border-[#D4AF37]"
+                  className="w-full p-3.5 rounded-xl bg-white border border-[#CBD5CF] text-sm text-[#10291F] placeholder:text-[#72847B] leading-relaxed focus:outline-none focus:border-[#0F3D2B]"
                 />
               </div>
 
               {/* Compact Live Preview */}
-              <div className="rounded-xl bg-[#0B1F17] border border-[#244F3C] p-3.5">
+              <div className="rounded-xl bg-[#F5F7F5] border border-[#DCE3DE] p-3.5">
                 <div className="flex items-center justify-between gap-2 mb-1.5">
-                  <p className="text-[11px] font-semibold text-[#E2C158]">
+                  <p className="text-[11px] font-semibold text-[#0F3D2B]">
                     Pratinjau Pesan WhatsApp
                   </p>
                   <button
                     type="button"
                     onClick={handleCopy}
-                    className="inline-flex items-center gap-1 text-[11px] font-medium text-[#B7C8BF] hover:text-[#F6F2E7]"
+                    className="inline-flex items-center gap-1 text-[11px] font-medium text-[#53685E] hover:text-[#10291F]"
                   >
-                    {copied ? <Check className="w-3.5 h-3.5 text-[#D4AF37]" /> : <Copy className="w-3.5 h-3.5" />}
+                    {copied ? <Check className="w-3.5 h-3.5 text-[#0F3D2B]" /> : <Copy className="w-3.5 h-3.5" />}
                     {copied ? 'Tersalin' : 'Salin'}
                   </button>
                 </div>
-                <pre className="text-[11px] text-[#B7C8BF] whitespace-pre-wrap font-sans leading-relaxed max-h-28 overflow-y-auto">
+                <pre className="text-[11px] text-[#354B41] whitespace-pre-wrap font-sans leading-relaxed max-h-28 overflow-y-auto">
                   {formattedMessage}
                 </pre>
               </div>
             </div>
 
             {/* Footer Action */}
-            <div className="px-5 py-4 border-t border-[#244F3C] bg-[#0B1F17]/60 flex flex-col sm:flex-row gap-2.5">
+            <div className="px-5 py-4 border-t border-[#DCE3DE] bg-[#F5F7F5] flex flex-col sm:flex-row gap-2.5">
               <button
                 type="button"
                 onClick={onClose}
-                className="sm:w-auto min-h-[44px] px-4 rounded-xl border border-[#244F3C] text-sm font-medium text-[#B7C8BF] hover:text-[#F6F2E7] hover:bg-[#18392B] transition-colors"
+                className="sm:w-auto min-h-[44px] px-4 rounded-xl bg-white border border-[#CBD5CF] text-sm font-medium text-[#354B41] hover:bg-[#EDF1EE] transition-colors"
               >
                 Batal
               </button>

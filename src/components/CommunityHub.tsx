@@ -261,13 +261,13 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({
   };
 
   return (
-    <section className="max-w-4xl mx-auto px-4 sm:px-6 py-8">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-[#244F3C]">
+    <section className="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-[#DCE3DE]">
         <div>
-          <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#F6F2E7] tracking-tight">
+          <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#10291F] tracking-tight">
             Interaksi Alumni
           </h2>
-          <p className="mt-1.5 text-sm text-[#B7C8BF]">
+          <p className="mt-1.5 text-sm text-[#53685E]">
             Ruang sapa, kabar reuni, lowongan kerja, info cari barang (WTB), dan tips usaha sesama alumnus.
           </p>
         </div>
@@ -278,7 +278,7 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({
             if (!profile) return onRequestRegister();
             setShowComposer(true);
           }}
-          className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 rounded-xl bg-[#D4AF37] text-[#0B1F17] font-semibold text-sm font-medium hover:bg-[#E2C158] transition-colors whitespace-nowrap shrink-0"
+          className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 rounded-xl bg-[#D4AF37] text-[#0B1F17] font-semibold text-sm hover:bg-[#E2C158] transition-colors whitespace-nowrap shrink-0"
         >
           <Plus className="w-4 h-4" />
           Tulis Diskusi
@@ -286,7 +286,7 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({
       </div>
 
       {errorMsg && (
-        <div className="mt-4 p-3 rounded-xl bg-[#351919] text-[#F9B4B4] border border-[#8F3A3A]/50 text-xs">{errorMsg}</div>
+        <div className="mt-4 p-3 rounded-xl bg-[#FEF2F2] text-[#991B1B] border border-[#FECACA] text-xs">{errorMsg}</div>
       )}
 
       {/* Interactive Topic Filter Tabs */}
@@ -298,8 +298,8 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({
             onClick={() => setTopicFilter(topic)}
             className={`min-h-[38px] px-3.5 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
               topicFilter === topic
-                ? 'bg-[#D4AF37] text-[#0B1F17] font-semibold'
-                : 'bg-[#122D22] border border-[#244F3C] text-[#B7C8BF] hover:text-[#F6F2E7]'
+                ? 'bg-[#0F3D2B] text-[#F6F2E7] font-semibold'
+                : 'bg-white border border-[#D4DDD7] text-[#354B41] hover:border-[#0F3D2B] hover:text-[#0F3D2B]'
             }`}
           >
             {topic}
@@ -311,16 +311,16 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({
       {showComposer && (
         <form
           onSubmit={handleCreatePost}
-          className="mt-5 bg-[#122D22] border border-[#244F3C] rounded-2xl p-5 space-y-3.5"
+          className="mt-5 bg-white border border-[#DCE3DE] rounded-2xl p-5 space-y-3.5 shadow-sm shadow-black/[0.02]"
         >
           <div className="flex items-center justify-between">
-            <h3 className="font-display text-base font-semibold text-[#F6F2E7]">
+            <h3 className="font-display text-base font-semibold text-[#10291F]">
               Buat Obrolan / Pengumuman Baru
             </h3>
             <button
               type="button"
               onClick={() => setShowComposer(false)}
-              className="p-2 text-[#B7C8BF] hover:bg-[#18392B] rounded-lg"
+              className="p-2 text-[#53685E] hover:bg-[#F3F6F4] rounded-lg"
               aria-label="Tutup form diskusi"
             >
               <X className="w-4 h-4" />
@@ -329,7 +329,7 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({
           <select
             value={newTopic}
             onChange={(e) => setNewTopic(e.target.value as CommunityTopic)}
-            className="w-full sm:w-auto min-h-[42px] px-3.5 rounded-xl bg-[#0B1F17] border border-[#244F3C] text-[#F6F2E7] text-sm"
+            className="w-full sm:w-auto min-h-[42px] px-3.5 rounded-xl bg-white border border-[#CBD5CF] text-[#10291F] text-sm focus:outline-none focus:border-[#0F3D2B]"
           >
             {TOPIC_OPTIONS.map((t) => (
               <option key={t} value={t}>
@@ -345,7 +345,7 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({
             value={newTitle}
             onChange={(e) => setNewTitle(e.target.value)}
             placeholder="Judul singkat..."
-            className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#0B1F17] border border-[#244F3C] text-[#F6F2E7] placeholder:text-[#7E9A8C] text-sm focus:outline-none focus:border-[#D4AF37]"
+            className="w-full min-h-[44px] px-3.5 rounded-xl bg-white border border-[#CBD5CF] text-[#10291F] placeholder:text-[#72847B] text-sm focus:outline-none focus:border-[#0F3D2B]"
           />
           <textarea
             required
@@ -355,20 +355,20 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({
             value={newContent}
             onChange={(e) => setNewContent(e.target.value)}
             placeholder="Tuliskan pesan, barang yang dicari, atau kabar untuk rekan alumni..."
-            className="w-full p-3.5 rounded-xl bg-[#0B1F17] border border-[#244F3C] text-[#F6F2E7] placeholder:text-[#7E9A8C] text-sm focus:outline-none focus:border-[#D4AF37]"
+            className="w-full p-3.5 rounded-xl bg-white border border-[#CBD5CF] text-[#10291F] placeholder:text-[#72847B] text-sm focus:outline-none focus:border-[#0F3D2B]"
           />
           <div className="flex justify-end gap-2">
             <button
               type="button"
               onClick={() => setShowComposer(false)}
-              className="min-h-[40px] px-4 rounded-xl bg-transparent border border-[#244F3C] text-xs font-medium text-[#B7C8BF]"
+              className="min-h-[40px] px-4 rounded-xl bg-white border border-[#CBD5CF] text-xs font-medium text-[#354B41] hover:bg-[#F3F6F4]"
             >
               Batal
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="min-h-[40px] px-5 rounded-xl bg-[#D4AF37] text-[#0B1F17] font-semibold text-xs font-medium disabled:opacity-50"
+              className="min-h-[40px] px-5 rounded-xl bg-[#D4AF37] text-[#0B1F17] font-semibold text-xs hover:bg-[#E2C158] disabled:opacity-50"
             >
               {submitting ? 'Mengirim...' : 'Kirim Postingan'}
             </button>
@@ -381,15 +381,15 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({
         {loading ? (
           <div className="space-y-4">
             {[1, 2].map((i) => (
-              <div key={i} className="h-36 rounded-2xl bg-[#122D22] border border-[#244F3C] animate-pulse" />
+              <div key={i} className="h-36 rounded-2xl bg-white border border-[#DCE3DE] animate-pulse" />
             ))}
           </div>
         ) : filteredPosts.length === 0 ? (
-          <div className="rounded-2xl bg-[#122D22] border border-[#244F3C] p-10 text-center">
-            <p className="font-display text-base font-semibold text-[#F6F2E7]">
+          <div className="rounded-2xl bg-white border border-[#DCE3DE] p-10 text-center">
+            <p className="font-display text-base font-semibold text-[#10291F]">
               Belum ada diskusi di topik ini
             </p>
-            <p className="mt-1 text-sm text-[#B7C8BF]">
+            <p className="mt-1 text-sm text-[#53685E]">
               Mulai sapa rekan angkatan atau bagikan kebutuhan usaha Anda.
             </p>
           </div>
@@ -402,13 +402,13 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({
             return (
               <article
                 key={post.id}
-                className="bg-[#122D22] border border-[#244F3C] rounded-2xl p-5"
+                className="bg-white border border-[#DCE3DE] rounded-2xl p-5"
               >
                 <div className="flex items-start justify-between gap-3">
-                  <div className="text-xs text-[#B7C8BF] tabular-nums">
-                    <span className="font-medium text-[#E2C158]">{post.topic}</span>
+                  <div className="text-xs text-[#53685E] tabular-nums">
+                    <span className="font-semibold text-[#8C6B14]">{post.topic}</span>
                     <span className="mx-1.5" aria-hidden="true">·</span>
-                    <span className="font-medium text-[#F6F2E7]">{post.authorName}</span>
+                    <span className="font-semibold text-[#10291F]">{post.authorName}</span>
                     <span className="mx-1.5" aria-hidden="true">·</span>
                     <span>Angk. {post.authorAngkatan}</span>
                     <span className="mx-1.5" aria-hidden="true">·</span>
@@ -418,7 +418,7 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({
                     <button
                       type="button"
                       onClick={() => handleDeletePost(post.id)}
-                      className="p-1.5 text-[#B7C8BF] hover:text-[#F9A8A8] rounded-lg shrink-0"
+                      className="p-1.5 text-[#63786E] hover:text-[#991B1B] rounded-lg shrink-0"
                       aria-label="Hapus diskusi"
                     >
                       <Trash2 className="w-4 h-4" />
@@ -426,29 +426,29 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({
                   )}
                 </div>
 
-                <h3 className="mt-2 font-display text-lg font-bold text-[#F6F2E7] leading-snug">
+                <h3 className="mt-2 font-display text-lg font-bold text-[#10291F] leading-snug">
                   {post.title}
                 </h3>
-                <p className="mt-1.5 text-sm text-[#DDE6E0] leading-relaxed whitespace-pre-line">
+                <p className="mt-1.5 text-sm text-[#2A3F35] leading-relaxed whitespace-pre-line">
                   {post.content}
                 </p>
 
-                <div className="mt-4 pt-3 border-t border-[#1D4232] flex items-center gap-4">
+                <div className="mt-4 pt-3 border-t border-[#E6ECE8] flex items-center gap-4">
                   <button
                     type="button"
                     onClick={() => handleToggleLike(post)}
                     disabled={busyLike === post.id}
                     className={`inline-flex items-center gap-1.5 min-h-[36px] text-xs font-medium transition-colors tabular-nums ${
-                      isLiked ? 'text-[#E2C158]' : 'text-[#B7C8BF] hover:text-[#F6F2E7]'
+                      isLiked ? 'text-[#8C6B14]' : 'text-[#53685E] hover:text-[#10291F]'
                     }`}
                   >
-                    <Heart className={`w-4 h-4 ${isLiked ? 'fill-[#D4AF37]' : ''}`} />
+                    <Heart className={`w-4 h-4 ${isLiked ? 'fill-[#D4AF37] text-[#B58E22]' : ''}`} />
                     {post.likesCount} Apresiasi
                   </button>
                   <button
                     type="button"
                     onClick={() => handleToggleComments(post.id)}
-                    className="inline-flex items-center gap-1.5 min-h-[36px] text-xs font-medium text-[#B7C8BF] hover:text-[#F6F2E7]"
+                    className="inline-flex items-center gap-1.5 min-h-[36px] text-xs font-medium text-[#53685E] hover:text-[#10291F]"
                   >
                     <MessageSquare className="w-4 h-4" />
                     {isOpen ? 'Tutup Komentar' : 'Komentar'}
@@ -456,17 +456,17 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({
                 </div>
 
                 {isOpen && (
-                  <div className="mt-3 pt-3 border-t border-[#1D4232] space-y-3">
+                  <div className="mt-3 pt-3 border-t border-[#E6ECE8] space-y-3">
                     {postComments.length === 0 ? (
-                      <p className="text-xs text-[#B7C8BF]">Belum ada balasan.</p>
+                      <p className="text-xs text-[#53685E]">Belum ada balasan.</p>
                     ) : (
                       postComments.map((c) => (
-                        <div key={c.id} className="rounded-xl bg-[#0B1F17] p-3 text-sm">
-                          <p className="text-xs text-[#B7C8BF] tabular-nums">
-                            <strong className="text-[#F6F2E7]">{c.authorName}</strong> · Angk.{' '}
+                        <div key={c.id} className="rounded-xl bg-[#F3F6F4] border border-[#E3E9E5] p-3 text-sm">
+                          <p className="text-xs text-[#53685E] tabular-nums">
+                            <strong className="text-[#10291F]">{c.authorName}</strong> · Angk.{' '}
                             {c.authorAngkatan} · {formatRelativeTime(c.createdAt)}
                           </p>
-                          <p className="mt-1 text-[#F6F2E7]">{c.body}</p>
+                          <p className="mt-1 text-[#10291F]">{c.body}</p>
                         </div>
                       ))
                     )}
@@ -480,11 +480,11 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({
                           setCommentDraft((prev) => ({ ...prev, [post.id]: e.target.value }))
                         }
                         placeholder="Tulis balasan untuk rekan alumni..."
-                        className="flex-1 min-h-[40px] px-3.5 rounded-xl bg-[#0B1F17] border border-[#244F3C] text-[#F6F2E7] placeholder:text-[#7E9A8C] text-sm focus:outline-none focus:border-[#D4AF37]"
+                        className="flex-1 min-h-[40px] px-3.5 rounded-xl bg-white border border-[#CBD5CF] text-[#10291F] placeholder:text-[#72847B] text-sm focus:outline-none focus:border-[#0F3D2B]"
                       />
                       <button
                         type="submit"
-                        className="min-h-[40px] min-w-[40px] px-3 rounded-xl bg-[#D4AF37] text-[#0B1F17] font-semibold flex items-center justify-center"
+                        className="min-h-[40px] min-w-[40px] px-3 rounded-xl bg-[#D4AF37] text-[#0B1F17] font-semibold flex items-center justify-center hover:bg-[#E2C158]"
                         aria-label="Kirim balasan"
                       >
                         <Send className="w-4 h-4" />

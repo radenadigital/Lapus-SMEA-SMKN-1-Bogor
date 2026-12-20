@@ -13,7 +13,11 @@
   --color-sage-muted: #b7c8bf;
   --color-gold-brand: #d4af37;
   --color-gold-hover: #e2c158;
-  --color-gold-soft: #292616;
+  --color-gold-ink: #8c6b14;
+  --color-light-canvas: #f5f7f5;
+  --color-light-line: #dce3de;
+  --color-dark-ink: #10291f;
+  --color-muted-ink: #53685e;
 }
 
 @layer base {
@@ -21,16 +25,12 @@
     font-family: var(--font-sans);
     scroll-behavior: smooth;
     -webkit-tap-highlight-color: transparent;
-    color-scheme: dark;
+    color-scheme: light;
   }
 
   body {
-    background-color: #0b1f17;
-    background-image:
-      radial-gradient(ellipse 80% 50% at 15% 0%, rgba(212, 175, 55, 0.11), transparent 55%),
-      radial-gradient(ellipse 70% 45% at 88% 12%, rgba(28, 94, 67, 0.32), transparent 60%);
-    background-attachment: fixed;
-    color: #f6f2e7;
+    background-color: #f5f7f5;
+    color: #10291f;
   }
 
   h1, h2, h3, h4, .font-display {
@@ -38,13 +38,20 @@
   }
 
   ::selection {
-    background-color: rgba(212, 175, 55, 0.35);
-    color: #f6f2e7;
+    background-color: rgba(212, 175, 55, 0.3);
+    color: #0b1f17;
   }
 
   .tabular-nums {
     font-variant-numeric: tabular-nums;
   }
+}
+
+.hero-forest-bg {
+  background-color: #0b1f17;
+  background-image:
+    radial-gradient(ellipse 80% 60% at 12% 0%, rgba(212, 175, 55, 0.14), transparent 55%),
+    radial-gradient(ellipse 70% 55% at 88% 18%, rgba(28, 94, 67, 0.38), transparent 60%);
 }
 
 .pb-safe {

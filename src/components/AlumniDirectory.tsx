@@ -40,13 +40,13 @@ export const AlumniDirectory: React.FC<AlumniDirectoryProps> = ({
   }, [profiles, search, jurusanFilter]);
 
   return (
-    <section className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-[#244F3C]">
+    <section className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-[#DCE3DE]">
         <div>
-          <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#F6F2E7] tracking-tight">
+          <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#10291F] tracking-tight">
             Direktori Alumni Terverifikasi
           </h2>
-          <p className="mt-1.5 text-sm text-[#B7C8BF] max-w-xl">
+          <p className="mt-1.5 text-sm text-[#53685E] max-w-xl">
             Kenali sesama alumnus SMEA–SMKN 1 Bogor dari berbagai angkatan dan jurusan. Data pribadi seperti email dan nomor WA pendaftaran dijaga tetap privat.
           </p>
         </div>
@@ -64,20 +64,20 @@ export const AlumniDirectory: React.FC<AlumniDirectoryProps> = ({
 
       <div className="mt-6 flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
-          <Search className="w-4 h-4 text-[#B7C8BF] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Search className="w-4 h-4 text-[#63786E] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Cari nama, angkatan, usaha, atau wilayah..."
-            className="w-full min-h-[44px] pl-10 pr-4 rounded-xl bg-[#122D22] border border-[#244F3C] text-sm text-[#F6F2E7] placeholder:text-[#7E9A8C] focus:outline-none focus:border-[#D4AF37]"
+            placeholder="Cari nama, nama panggilan, angkatan, usaha, atau wilayah..."
+            className="w-full min-h-[44px] pl-10 pr-4 rounded-xl bg-white border border-[#CBD5CF] text-sm text-[#10291F] placeholder:text-[#72847B] focus:outline-none focus:border-[#0F3D2B]"
           />
         </div>
         <select
           value={jurusanFilter}
           onChange={(e) => setJurusanFilter(e.target.value)}
           aria-label="Filter jurusan alumni"
-          className="min-h-[44px] px-4 rounded-xl bg-[#122D22] border border-[#244F3C] text-sm text-[#F6F2E7] focus:outline-none focus:border-[#D4AF37]"
+          className="min-h-[44px] px-4 rounded-xl bg-white border border-[#CBD5CF] text-sm text-[#10291F] focus:outline-none focus:border-[#0F3D2B]"
         >
           <option value="Semua">Semua Jurusan</option>
           {jurusanFilterOptions.map((j) => (
@@ -91,15 +91,15 @@ export const AlumniDirectory: React.FC<AlumniDirectoryProps> = ({
       {loading ? (
         <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="h-36 rounded-2xl bg-[#122D22] border border-[#244F3C] animate-pulse" />
+            <div key={i} className="h-36 rounded-2xl bg-white border border-[#DCE3DE] animate-pulse" />
           ))}
         </div>
       ) : filtered.length === 0 ? (
-        <div className="mt-8 rounded-2xl bg-[#122D22] border border-[#244F3C] p-10 text-center">
-          <p className="font-display text-base font-semibold text-[#F6F2E7]">
+        <div className="mt-8 rounded-2xl bg-white border border-[#DCE3DE] p-10 text-center">
+          <p className="font-display text-base font-semibold text-[#10291F]">
             Belum ada alumni terverifikasi yang cocok
           </p>
-          <p className="mt-1 text-sm text-[#B7C8BF]">
+          <p className="mt-1 text-sm text-[#53685E]">
             Coba ubah filter jurusan atau ajak rekan seangkatan mendaftar di formulir anggota.
           </p>
         </div>
@@ -108,10 +108,10 @@ export const AlumniDirectory: React.FC<AlumniDirectoryProps> = ({
           {filtered.map((member) => (
             <article
               key={member.uid}
-              className="bg-[#122D22] border border-[#244F3C] rounded-2xl p-5 flex flex-col hover:border-[#D4AF37]/50 transition-colors"
+              className="bg-white border border-[#DCE3DE] rounded-2xl p-5 flex flex-col hover:border-[#0F3D2B]/45 hover:shadow-sm transition-all"
             >
               <div className="flex items-start gap-3.5">
-                <div className="w-12 h-12 rounded-xl bg-[#18392B] border border-[#D4AF37]/40 text-[#D4AF37] font-display font-bold text-sm flex items-center justify-center shrink-0 overflow-hidden">
+                <div className="w-12 h-12 rounded-xl bg-[#EEF5F1] border border-[#C6DDD0] text-[#0F3D2B] font-display font-bold text-sm flex items-center justify-center shrink-0 overflow-hidden">
                   {member.photoURL ? (
                     <img
                       src={member.photoURL}
@@ -125,33 +125,33 @@ export const AlumniDirectory: React.FC<AlumniDirectoryProps> = ({
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1.5">
-                    <h3 className="font-display text-[15px] font-semibold text-[#F6F2E7] truncate">
+                    <h3 className="font-display text-[15px] font-semibold text-[#10291F] truncate">
                       {member.displayName}
                       {member.nickname ? (
-                        <span className="text-[#B7C8BF] font-normal"> ({member.nickname})</span>
+                        <span className="text-[#53685E] font-normal"> ({member.nickname})</span>
                       ) : null}
                     </h3>
-                    <BadgeCheck className="w-4 h-4 text-[#D4AF37] shrink-0" aria-label="Alumni terverifikasi" />
+                    <BadgeCheck className="w-4 h-4 text-[#8C6B14] shrink-0" aria-label="Alumni terverifikasi" />
                   </div>
-                  <p className="text-xs text-[#B7C8BF] mt-0.5 tabular-nums">
+                  <p className="text-xs text-[#53685E] mt-0.5 tabular-nums">
                     Angkatan {member.angkatan} · {member.jurusan}
                   </p>
                 </div>
               </div>
 
               {member.businessName && (
-                <p className="mt-3 text-sm font-medium text-[#F2D88A] truncate">
+                <p className="mt-3 text-sm font-semibold text-[#0F3D2B] truncate">
                   {member.businessName}
                 </p>
               )}
               {member.bio && (
-                <p className="mt-1 text-sm text-[#B7C8BF] line-clamp-2 leading-relaxed">
+                <p className="mt-1 text-sm text-[#53685E] line-clamp-2 leading-relaxed">
                   {member.bio}
                 </p>
               )}
 
-              <div className="mt-auto pt-3 flex items-center gap-1.5 text-xs text-[#B7C8BF]">
-                <MapPin className="w-3.5 h-3.5 text-[#D4AF37] shrink-0" />
+              <div className="mt-auto pt-3 flex items-center gap-1.5 text-xs text-[#53685E]">
+                <MapPin className="w-3.5 h-3.5 text-[#8C6B14] shrink-0" />
                 <span className="truncate">{member.cityArea || 'Bogor'}</span>
               </div>
             </article>

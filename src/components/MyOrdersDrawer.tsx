@@ -71,31 +71,31 @@ export const MyOrdersDrawer: React.FC<MyOrdersDrawerProps> = ({ userUid, onClose
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-black/68 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex justify-end bg-black/65 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
-      aria-label="Daftar pengajuan COD"
+      aria-label="Daftar pengajuan pesanan"
     >
-      <div className="w-full max-w-lg bg-[#122D22] h-full flex flex-col border-l border-[#244F3C]">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-[#244F3C]">
-          <h2 className="font-display text-lg font-bold text-[#F6F2E7]">Pengajuan COD</h2>
+      <div className="w-full max-w-lg bg-white h-full flex flex-col border-l border-[#DCE3DE] shadow-2xl">
+        <div className="flex items-center justify-between px-5 py-4 bg-[#0B1F17] border-b border-[#D4AF37]/25">
+          <h2 className="font-display text-lg font-bold text-[#F6F2E7]">Riwayat Pesanan</h2>
           <button
             type="button"
             onClick={onClose}
             className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg text-[#B7C8BF] hover:bg-[#18392B]"
-            aria-label="Tutup daftar COD"
+            aria-label="Tutup daftar pesanan"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         <div className="px-5 pt-4">
-          <div className="flex items-center gap-1 p-1 bg-[#18392B] rounded-xl">
+          <div className="flex items-center gap-1 p-1 bg-[#F0F4F1] rounded-xl">
             <button
               type="button"
               onClick={() => setTab('pembelian')}
               className={`flex-1 min-h-[40px] rounded-lg text-xs font-medium transition-colors ${
-                tab === 'pembelian' ? 'bg-[#D4AF37] text-[#0B1F17] font-semibold shadow-sm' : 'text-[#B7C8BF]'
+                tab === 'pembelian' ? 'bg-white text-[#0F3D2B] font-semibold shadow-sm' : 'text-[#53685E]'
               }`}
             >
               Pesanan Saya
@@ -104,7 +104,7 @@ export const MyOrdersDrawer: React.FC<MyOrdersDrawerProps> = ({ userUid, onClose
               type="button"
               onClick={() => setTab('penjualan')}
               className={`flex-1 min-h-[40px] rounded-lg text-xs font-medium transition-colors ${
-                tab === 'penjualan' ? 'bg-[#D4AF37] text-[#0B1F17] font-semibold shadow-sm' : 'text-[#B7C8BF]'
+                tab === 'penjualan' ? 'bg-white text-[#0F3D2B] font-semibold shadow-sm' : 'text-[#53685E]'
               }`}
             >
               Pesanan Masuk
@@ -112,49 +112,49 @@ export const MyOrdersDrawer: React.FC<MyOrdersDrawerProps> = ({ userUid, onClose
           </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-5 space-y-3">
+        <div className="flex-1 overflow-y-auto p-5 space-y-3 bg-[#F7F9F7]">
           {errorMsg && (
-            <div className="p-3 rounded-xl bg-[#351919] text-[#F9B4B4] border border-[#8F3A3A]/50 text-xs">{errorMsg}</div>
+            <div className="p-3 rounded-xl bg-[#FEF2F2] text-[#991B1B] border border-[#FECACA] text-xs">{errorMsg}</div>
           )}
           {loading ? (
-            <p className="text-sm text-[#B7C8BF]">Memuat transaksi...</p>
+            <p className="text-sm text-[#53685E]">Memuat transaksi...</p>
           ) : orders.length === 0 ? (
-            <div className="p-8 rounded-2xl bg-[#0B1F17] border border-[#244F3C] text-center">
-              <p className="text-sm font-medium text-[#F6F2E7]">Belum ada pengajuan COD</p>
-              <p className="mt-1 text-xs text-[#B7C8BF]">
-                Semua permintaan bayar di tempat akan tercatat rapi di sini.
+            <div className="p-8 rounded-2xl bg-white border border-[#DCE3DE] text-center">
+              <p className="text-sm font-semibold text-[#10291F]">Belum ada pengajuan pesanan</p>
+              <p className="mt-1 text-xs text-[#53685E]">
+                Semua permintaan pesanan (COD, Jasa Pengiriman, atau Via Email) akan tercatat rapi di sini.
               </p>
             </div>
           ) : (
             orders.map((order) => (
               <div
                 key={order.id}
-                className="rounded-2xl border border-[#244F3C] p-4 bg-[#122D22] space-y-2"
+                className="rounded-2xl border border-[#DCE3DE] p-4 bg-white space-y-2"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <h3 className="font-display text-sm font-semibold text-[#F6F2E7] truncate">
+                    <h3 className="font-display text-sm font-semibold text-[#10291F] truncate">
                       {order.listingTitle}
                     </h3>
-                    <p className="text-xs text-[#B7C8BF] tabular-nums">
+                    <p className="text-xs text-[#53685E] tabular-nums">
                       {order.quantity}x · {formatRupiah(order.listingPrice * order.quantity)} ·{' '}
                       {formatRelativeTime(order.createdAt)}
                     </p>
                   </div>
                   <span
-                    className={`text-xs font-medium shrink-0 ${
+                    className={`text-xs font-semibold shrink-0 ${
                       order.status === 'selesai'
-                        ? 'text-[#E2C158]'
+                        ? 'text-[#0F3D2B]'
                         : order.status === 'batal'
-                          ? 'text-[#F9A8A8]'
-                          : 'text-[#F2D88A]'
+                          ? 'text-[#991B1B]'
+                          : 'text-[#8C6B14]'
                     }`}
                   >
                     {STATUS_LABEL[order.status]}
                   </span>
                 </div>
 
-                <p className="text-xs text-[#B7C8BF]">
+                <p className="text-xs text-[#53685E]">
                   {tab === 'pembelian' ? `Penjual: ${order.sellerName}` : `Pembeli: ${order.buyerName}`} ·{' '}
                   {order.shippingMethod ? `${order.shippingMethod} · ` : ''}
                   {order.shippingMethod === 'Via Email'
@@ -164,7 +164,7 @@ export const MyOrdersDrawer: React.FC<MyOrdersDrawerProps> = ({ userUid, onClose
                       : 'Titik COD'}
                   : {order.meetingPoint}
                 </p>
-                {order.note && <p className="text-xs text-[#F6F2E7]">Catatan: {order.note}</p>}
+                {order.note && <p className="text-xs text-[#10291F]">Catatan: {order.note}</p>}
 
                 <div className="pt-2 flex flex-wrap gap-2">
                   {tab === 'penjualan' && (
@@ -175,7 +175,7 @@ export const MyOrdersDrawer: React.FC<MyOrdersDrawerProps> = ({ userUid, onClose
                       )}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-lg bg-transparent border border-[#244F3C] text-xs font-medium text-[#E2C158] hover:bg-[#18392B]"
+                      className="inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-lg bg-white border border-[#CBD5CF] text-xs font-medium text-[#0F3D2B] hover:bg-[#EEF5F1]"
                     >
                       <MessageCircle className="w-3.5 h-3.5" />
                       WA Pembeli
@@ -185,16 +185,16 @@ export const MyOrdersDrawer: React.FC<MyOrdersDrawerProps> = ({ userUid, onClose
                     <button
                       type="button"
                       onClick={() => updateStatus(order, 'diproses')}
-                      className="min-h-[36px] px-3 rounded-lg bg-[#D4AF37] text-[#0B1F17] font-semibold text-xs font-medium"
+                      className="min-h-[36px] px-3 rounded-lg bg-[#D4AF37] text-[#0B1F17] font-semibold text-xs hover:bg-[#E2C158]"
                     >
-                      Proses COD
+                      Proses Pesanan
                     </button>
                   )}
                   {tab === 'penjualan' && (order.status === 'diajukan' || order.status === 'diproses') && (
                     <button
                       type="button"
                       onClick={() => updateStatus(order, 'selesai')}
-                      className="min-h-[36px] px-3 rounded-lg border border-[#D4AF37] text-[#E2C158] text-xs font-medium"
+                      className="min-h-[36px] px-3 rounded-lg border border-[#0F3D2B] text-[#0F3D2B] text-xs font-semibold hover:bg-[#EEF5F1]"
                     >
                       Tandai Selesai
                     </button>
@@ -203,7 +203,7 @@ export const MyOrdersDrawer: React.FC<MyOrdersDrawerProps> = ({ userUid, onClose
                     <button
                       type="button"
                       onClick={() => updateStatus(order, 'batal')}
-                      className="min-h-[36px] px-3 rounded-lg border border-[#244F3C] text-[#F9A8A8] text-xs font-medium"
+                      className="min-h-[36px] px-3 rounded-lg border border-[#FECACA] bg-[#FEF2F2] text-[#991B1B] text-xs font-medium"
                     >
                       Batalkan
                     </button>
