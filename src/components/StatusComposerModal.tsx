@@ -14,12 +14,15 @@ import {
   type StatusBgTheme,
   type StatusType,
 } from '../types/lapus';
+import { RichTextContent } from './RichTextContent';
+import { RichTextEditor } from './RichTextEditor';
 
 interface StatusComposerModalProps {
   userUid: string;
   profile: PublicProfile;
   onClose: () => void;
   onCreated: () => void;
+  onOpenDisclaimer?: () => void;
 }
 
 export const StatusComposerModal: React.FC<StatusComposerModalProps> = ({
@@ -27,6 +30,7 @@ export const StatusComposerModal: React.FC<StatusComposerModalProps> = ({
   profile,
   onClose,
   onCreated,
+  onOpenDisclaimer,
 }) => {
   const [mode, setMode] = useState<StatusType>('text');
   const [caption, setCaption] = useState('');
@@ -170,11 +174,17 @@ export const StatusComposerModal: React.FC<StatusComposerModalProps> = ({
             <>
               {/* Live Text Status Preview */}
               <div
-                className={`relative rounded-2xl min-h-[210px] p-6 flex items-center justify-center text-center shadow-inner ${activeTheme.className}`}
+                className={`relative rounded-2xl min-h-[210px] p-6 flex items-center justify-center shadow-inner ${activeTheme.className}`}
               >
-                <p className="font-display text-xl sm:text-2xl font-bold leading-snug whitespace-pre-line break-words max-w-full">
-                  {caption.trim() || 'Tulis kabar, promo singkat, atau sapaan untuk alumni...'}
-                </p>
+                <div className="font-display text-xl sm:text-2xl font-bold leading-snug w-full">
+                  {caption.trim() ? (
+                    <RichTextContent text={caption} defaultAlign="center" />
+                  ) : (
+                    <p className="text-center">
+                      Tulis kabar, promo singkat, atau sapaan untuk alumni...
+                    </p>
+                  )}
+                </div>
               </div>
 
               {/* Theme Picker */}
@@ -199,25 +209,17 @@ export const StatusComposerModal: React.FC<StatusComposerModalProps> = ({
                 </div>
               </div>
 
-              <div>
-                <div className="flex items-center justify-between mb-1">
-                  <label htmlFor="status-text" className="text-xs font-semibold text-[#10291F]">
-                    Isi Status
-                  </label>
-                  <span className="text-[11px] text-[#53685E] tabular-nums">
-                    {caption.length}/400
-                  </span>
-                </div>
-                <textarea
-                  id="status-text"
-                  rows={3}
-                  maxLength={400}
-                  value={caption}
-                  onChange={(e) => setCaption(e.target.value)}
-                  placeholder="Contoh: Ready Lapis Talas hangat sore ini area Stasiun Bogor!"
-                  className="w-full p-3.5 rounded-xl bg-white border border-[#CBD5CF] text-[#10291F] placeholder:text-[#72847B] text-sm focus:outline-none focus:border-[#0F3D2B]"
-                />
-              </div>
+              <RichTextEditor
+                id="status-text"
+                label="Isi Status"
+                rows={3}
+                maxLength={400}
+                value={caption}
+                onChange={setCaption}
+                placeholder="Contoh: Ready Lapis Talas hangat sore ini area Stasiun Bogor!"
+                hidePreviewToggle
+                defaultAlign="center"
+              />
             </>
           ) : (
             <>
@@ -279,26 +281,31 @@ export const StatusComposerModal: React.FC<StatusComposerModalProps> = ({
                 </button>
               )}
 
-              <div>
-                <div className="flex items-center justify-between mb-1">
-                  <label htmlFor="status-caption" className="text-xs font-semibold text-[#10291F]">
-                    Caption (Opsional)
-                  </label>
-                  <span className="text-[11px] text-[#53685E] tabular-nums">
-                    {caption.length}/400
-                  </span>
-                </div>
-                <textarea
-                  id="status-caption"
-                  rows={2}
-                  maxLength={400}
-                  value={caption}
-                  onChange={(e) => setCaption(e.target.value)}
-                  placeholder="Tambahkan keterangan singkat..."
-                  className="w-full p-3 rounded-xl bg-white border border-[#CBD5CF] text-[#10291F] placeholder:text-[#72847B] text-sm focus:outline-none focus:border-[#0F3D2B]"
-                />
-              </div>
+              <RichTextEditor
+                id="status-caption"
+                label="Caption (Opsional)"
+                rows={2}
+                maxLength={400}
+                value={caption}
+                onChange={setCaption}
+                placeholder="Tambahkan keterangan singkat..."
+                hidePreviewToggle
+                defaultAlign="center"
+              />
             </>
+          )}
+
+          {onOpenDisclaimer && (
+            <p className="text-[11px] text-[#53685E] leading-relaxed">
+              Status dilarang mengandung SARA, pornografi, kekerasan, atau melanggar norma.{' '}
+              <button
+                type="button"
+                onClick={onOpenDisclaimer}
+                className="font-semibold text-[#0F3D2B] underline underline-offset-2 hover:text-[#8C6B14]"
+              >
+                Baca Disclaimer
+              </button>
+            </p>
           )}
 
           {/* Actions */}

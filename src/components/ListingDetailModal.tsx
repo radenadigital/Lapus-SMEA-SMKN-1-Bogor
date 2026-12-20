@@ -42,6 +42,7 @@ import type {
 } from '../types/lapus';
 
 import type { AdminWaPreset } from './FloatingAdminWA';
+import { RichTextContent } from './RichTextContent';
 
 interface ListingDetailModalProps {
   listing: Listing;
@@ -56,6 +57,7 @@ interface ListingDetailModalProps {
   onRequestRegister: () => void;
   onListingChanged: () => void;
   onOpenAdminWa: (preset?: AdminWaPreset) => void;
+  onOpenDisclaimer?: () => void;
 }
 
 export const ListingDetailModal: React.FC<ListingDetailModalProps> = ({
@@ -71,6 +73,7 @@ export const ListingDetailModal: React.FC<ListingDetailModalProps> = ({
   onRequestRegister,
   onListingChanged,
   onOpenAdminWa,
+  onOpenDisclaimer,
 }) => {
   const [photoIdx, setPhotoIdx] = useState(0);
   const [imgErrors, setImgErrors] = useState<Record<number, boolean>>({});
@@ -481,14 +484,24 @@ export const ListingDetailModal: React.FC<ListingDetailModalProps> = ({
                   <span>
                     {listing.paymentMethod === 'Transfer'
                       ? 'Transfer — pastikan transaksi aman sesama alumni terverifikasi.'
-                      : `${listing.paymentMethod} — utamakan cek barang sebelum bayar.`}
+                      : `${listing.paymentMethod} — utamakan cek barang sebelum bayar.`}{' '}
+                    {onOpenDisclaimer && (
+                      <button
+                        type="button"
+                        onClick={onOpenDisclaimer}
+                        className="underline underline-offset-2 font-semibold hover:text-[#8C6B14]"
+                      >
+                        Baca Disclaimer
+                      </button>
+                    )}
                   </span>
                 </div>
               </div>
 
-              <p className="mt-4 text-sm text-[#2A3F35] leading-relaxed whitespace-pre-line">
-                {listing.description}
-              </p>
+              <RichTextContent
+                text={listing.description}
+                className="mt-4 text-sm text-[#2A3F35] leading-relaxed"
+              />
 
               {listing.affiliateLink && /^https?:\/\//i.test(listing.affiliateLink) && (
                 <a

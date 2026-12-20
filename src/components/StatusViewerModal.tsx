@@ -18,6 +18,7 @@ import {
   STATUS_THEME_OPTIONS,
   type AlumniStatus,
 } from '../types/lapus';
+import { RichTextContent } from './RichTextContent';
 
 export interface StatusAuthorGroup {
   authorUid: string;
@@ -342,11 +343,11 @@ export const StatusViewerModal: React.FC<StatusViewerModalProps> = ({
             />
           ) : (
             <div
-              className={`absolute inset-0 flex items-center justify-center p-8 text-center ${theme.className}`}
+              className={`absolute inset-0 flex items-center justify-center p-8 ${theme.className}`}
             >
-              <p className="font-display text-2xl sm:text-[26px] font-bold leading-snug whitespace-pre-line break-words">
-                {activeStatus.caption}
-              </p>
+              <div className="font-display text-2xl sm:text-[26px] font-bold leading-snug w-full">
+                <RichTextContent text={activeStatus.caption} defaultAlign="center" />
+              </div>
             </div>
           )}
 
@@ -368,9 +369,11 @@ export const StatusViewerModal: React.FC<StatusViewerModalProps> = ({
         {/* Footer Caption & Like */}
         <div className="relative z-20 px-4 pt-3 pb-5 bg-gradient-to-t from-black/90 via-black/65 to-transparent space-y-2.5">
           {activeStatus.type === 'image' && activeStatus.caption && (
-            <p className="text-sm text-white text-center leading-relaxed whitespace-pre-line">
-              {activeStatus.caption}
-            </p>
+            <RichTextContent
+              text={activeStatus.caption}
+              defaultAlign="center"
+              className="text-sm text-white leading-relaxed"
+            />
           )}
           {errorMsg && (
             <p className="text-[11px] text-red-200 bg-red-900/60 px-3 py-1.5 rounded-lg text-center">

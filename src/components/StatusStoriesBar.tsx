@@ -8,6 +8,7 @@ import {
 } from '../types/lapus';
 import { StatusComposerModal } from './StatusComposerModal';
 import { StatusViewerModal, type StatusAuthorGroup } from './StatusViewerModal';
+import { stripRichText } from './RichTextContent';
 
 const VIEWED_STORAGE_KEY = 'lapus_viewed_statuses_v1';
 
@@ -41,6 +42,7 @@ interface StatusStoriesBarProps {
   onRequestLogin: () => void;
   onRequestRegister: () => void;
   onNotify?: (msg: string) => void;
+  onOpenDisclaimer?: () => void;
 }
 
 export const StatusStoriesBar: React.FC<StatusStoriesBarProps> = ({
@@ -53,6 +55,7 @@ export const StatusStoriesBar: React.FC<StatusStoriesBarProps> = ({
   onRequestLogin,
   onRequestRegister,
   onNotify,
+  onOpenDisclaimer,
 }) => {
   const [viewedIds, setViewedIds] = useState<Set<string>>(() => readViewedIds());
   const [showComposer, setShowComposer] = useState(false);
@@ -242,7 +245,9 @@ export const StatusStoriesBar: React.FC<StatusStoriesBarProps> = ({
                     <div
                       className={`w-full h-full rounded-full flex items-center justify-center px-1 text-center text-[9px] font-bold leading-tight ${theme.className}`}
                     >
-                      {latest?.caption?.slice(0, 14) || getInitials(group.authorName)}
+                      {latest?.caption
+                        ? stripRichText(latest.caption).slice(0, 14)
+                        : getInitials(group.authorName)}
                     </div>
                   )}
                 </div>
@@ -279,6 +284,7 @@ export const StatusStoriesBar: React.FC<StatusStoriesBarProps> = ({
             onRefresh();
             onNotify?.('Status berhasil diposting! Tayang selama 24 jam.');
           }}
+          onOpenDisclaimer={onOpenDisclaimer}
         />
       )}
 

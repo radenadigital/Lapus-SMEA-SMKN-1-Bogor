@@ -29,6 +29,8 @@ import {
   type PublicProfile,
 } from '../types/lapus';
 import { StatusStoriesBar } from './StatusStoriesBar';
+import { RichTextContent } from './RichTextContent';
+import { RichTextEditor } from './RichTextEditor';
 
 interface CommunityHubProps {
   posts: CommunityPost[];
@@ -43,6 +45,7 @@ interface CommunityHubProps {
   onRequestLogin: () => void;
   onRequestRegister: () => void;
   onNotify?: (msg: string) => void;
+  onOpenDisclaimer?: () => void;
 }
 
 export const CommunityHub: React.FC<CommunityHubProps> = ({
@@ -58,6 +61,7 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({
   onRequestLogin,
   onRequestRegister,
   onNotify,
+  onOpenDisclaimer,
 }) => {
   const [topicFilter, setTopicFilter] = useState<'Semua' | CommunityTopic>('Semua');
   const [showComposer, setShowComposer] = useState(false);
@@ -311,6 +315,7 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({
           onRequestLogin={onRequestLogin}
           onRequestRegister={onRequestRegister}
           onNotify={onNotify}
+          onOpenDisclaimer={onOpenDisclaimer}
         />
       </div>
 
@@ -372,16 +377,29 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({
             placeholder="Judul singkat..."
             className="w-full min-h-[44px] px-3.5 rounded-xl bg-white border border-[#CBD5CF] text-[#10291F] placeholder:text-[#72847B] text-sm focus:outline-none focus:border-[#0F3D2B]"
           />
-          <textarea
+          <RichTextEditor
+            id="community-post-content"
+            label="Isi Postingan / Diskusi"
             required
-            rows={3}
+            rows={4}
             minLength={10}
             maxLength={1500}
             value={newContent}
-            onChange={(e) => setNewContent(e.target.value)}
+            onChange={setNewContent}
             placeholder="Tuliskan pesan, barang yang dicari, atau kabar untuk rekan alumni..."
-            className="w-full p-3.5 rounded-xl bg-white border border-[#CBD5CF] text-[#10291F] placeholder:text-[#72847B] text-sm focus:outline-none focus:border-[#0F3D2B]"
           />
+          {onOpenDisclaimer && (
+            <p className="text-[11px] text-[#53685E] leading-relaxed">
+              Mohon jaga etika diskusi — hindari SARA, pornografi, kekerasan, dan pelanggaran norma.{' '}
+              <button
+                type="button"
+                onClick={onOpenDisclaimer}
+                className="font-semibold text-[#0F3D2B] underline underline-offset-2 hover:text-[#8C6B14]"
+              >
+                Baca Disclaimer
+              </button>
+            </p>
+          )}
           <div className="flex justify-end gap-2">
             <button
               type="button"
@@ -454,9 +472,10 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({
                 <h3 className="mt-2 font-display text-lg font-bold text-[#10291F] leading-snug">
                   {post.title}
                 </h3>
-                <p className="mt-1.5 text-sm text-[#2A3F35] leading-relaxed whitespace-pre-line">
-                  {post.content}
-                </p>
+                <RichTextContent
+                  text={post.content}
+                  className="mt-1.5 text-sm text-[#2A3F35] leading-relaxed"
+                />
 
                 <div className="mt-4 pt-3 border-t border-[#E6ECE8] flex items-center gap-4">
                   <button

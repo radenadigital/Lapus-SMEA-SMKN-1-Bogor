@@ -23,6 +23,7 @@ import {
   type PublicProfile,
   type ShippingMethod,
 } from '../types/lapus';
+import { RichTextEditor } from './RichTextEditor';
 
 type VariantDraft = { name: string; unit: string; price: string };
 
@@ -31,6 +32,7 @@ interface CreateListingModalProps {
   editing?: Listing | null;
   onClose: () => void;
   onSaved: () => void;
+  onOpenDisclaimer?: () => void;
 }
 
 export const CreateListingModal: React.FC<CreateListingModalProps> = ({
@@ -38,6 +40,7 @@ export const CreateListingModal: React.FC<CreateListingModalProps> = ({
   editing,
   onClose,
   onSaved,
+  onOpenDisclaimer,
 }) => {
   const [title, setTitle] = useState(editing?.title || '');
   const [price, setPrice] = useState(editing ? String(editing.price) : '');
@@ -702,19 +705,31 @@ export const CreateListingModal: React.FC<CreateListingModalProps> = ({
             </p>
           </div>
 
-          <div>
-            <label className="block text-sm font-medium text-[#10291F] mb-1">Deskripsi Produk</label>
-            <textarea
-              required
-              rows={4}
-              minLength={10}
-              maxLength={1200}
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="Jelaskan detail produk, varian, ukuran, dan jadwal siap COD atau pengiriman."
-              className="w-full p-3.5 rounded-xl bg-white border border-[#CBD5CF] text-[#10291F] placeholder:text-[#72847B] text-sm leading-relaxed focus:outline-none focus:border-[#0F3D2B]"
-            />
-          </div>
+          <RichTextEditor
+            id="listing-description"
+            label="Deskripsi Produk"
+            required
+            rows={5}
+            minLength={10}
+            maxLength={1200}
+            value={description}
+            onChange={setDescription}
+            placeholder="Jelaskan detail produk, varian, ukuran, dan jadwal siap COD atau pengiriman."
+          />
+
+          {onOpenDisclaimer && (
+            <p className="text-[11px] text-[#53685E] leading-relaxed bg-[#F8FAF8] border border-[#DCE3DE] rounded-xl px-3.5 py-2.5">
+              Dengan menayangkan produk/jasa, Anda menyetujui{' '}
+              <button
+                type="button"
+                onClick={onOpenDisclaimer}
+                className="font-semibold text-[#0F3D2B] underline underline-offset-2 hover:text-[#8C6B14]"
+              >
+                Disclaimer &amp; Ketentuan LAPUS
+              </button>{' '}
+              (bebas SARA, pornografi, kekerasan, dan pelanggaran norma; transaksi menjadi tanggung jawab Penjual &amp; Pembeli).
+            </p>
+          )}
 
           <div className="pt-2 flex items-center justify-end gap-3">
             <button

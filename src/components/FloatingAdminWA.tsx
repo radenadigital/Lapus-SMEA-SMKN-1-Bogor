@@ -8,6 +8,7 @@ export type AdminInquiryTopic =
   | 'Tanya Produk / Bantuan COD'
   | 'Kendala Pasang Iklan'
   | 'Laporan Iklan Fiktif'
+  | 'Laporan Pelanggaran Konten'
   | 'Info Grup & Kerjasama';
 
 const ADMIN_TOPICS: AdminInquiryTopic[] = [
@@ -15,6 +16,7 @@ const ADMIN_TOPICS: AdminInquiryTopic[] = [
   'Tanya Produk / Bantuan COD',
   'Kendala Pasang Iklan',
   'Laporan Iklan Fiktif',
+  'Laporan Pelanggaran Konten',
   'Info Grup & Kerjasama',
 ];
 

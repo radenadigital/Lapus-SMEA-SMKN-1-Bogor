@@ -27,6 +27,7 @@ import { AdminPanel } from './components/AdminPanel';
 import { AlumniDirectory } from './components/AlumniDirectory';
 import { CommunityHub } from './components/CommunityHub';
 import { CreateListingModal } from './components/CreateListingModal';
+import { DisclaimerModal } from './components/DisclaimerModal';
 import { FloatingAdminWA, type AdminWaPreset } from './components/FloatingAdminWA';
 import { ListingCard } from './components/ListingCard';
 import { ListingDetailModal } from './components/ListingDetailModal';
@@ -90,6 +91,7 @@ export default function App() {
   const [showOrdersDrawer, setShowOrdersDrawer] = useState(false);
   const [showAdminWaModal, setShowAdminWaModal] = useState(false);
   const [adminWaPreset, setAdminWaPreset] = useState<AdminWaPreset | null>(null);
+  const [showDisclaimer, setShowDisclaimer] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
   const openAdminWa = useCallback((preset?: AdminWaPreset) => {
@@ -502,7 +504,14 @@ export default function App() {
                   <div className="py-5 pl-4 lg:pl-6 border-l border-[#E3E9E5] lg:border-l-0">
                     <p className="font-display text-sm font-bold text-[#0F3D2B]">Tanpa Fiktif</p>
                     <p className="mt-1 text-xs text-[#53685E] leading-relaxed">
-                      Postingan fiktif atau menyesatkan langsung diturunkan admin.
+                      Postingan fiktif atau melanggar norma langsung diturunkan.{' '}
+                      <button
+                        type="button"
+                        onClick={() => setShowDisclaimer(true)}
+                        className="font-semibold text-[#0F3D2B] underline underline-offset-2 hover:text-[#8C6B14] transition-colors"
+                      >
+                        Baca Disclaimer
+                      </button>
                     </p>
                   </div>
                 </div>
@@ -522,6 +531,7 @@ export default function App() {
                 onRequestLogin={handleSignIn}
                 onRequestRegister={() => setShowRegisterModal(true)}
                 onNotify={notify}
+                onOpenDisclaimer={() => setShowDisclaimer(true)}
               />
 
               <div>
@@ -647,6 +657,7 @@ export default function App() {
             onRequestLogin={handleSignIn}
             onRequestRegister={() => setShowRegisterModal(true)}
             onNotify={notify}
+            onOpenDisclaimer={() => setShowDisclaimer(true)}
           />
         )}
 
@@ -923,6 +934,13 @@ export default function App() {
                 Radena Digital (mesindigital.web.id)
               </a>
             </p>
+            <button
+              type="button"
+              onClick={() => setShowDisclaimer(true)}
+              className="text-left sm:text-right font-semibold text-[#E2C158] hover:text-[#F2D88A] underline underline-offset-2 transition-colors"
+            >
+              Disclaimer &amp; Ketentuan Penggunaan
+            </button>
           </div>
         </div>
       </footer>
@@ -1003,6 +1021,7 @@ export default function App() {
           }}
           onListingChanged={() => loadListings(isAdmin)}
           onOpenAdminWa={openAdminWa}
+          onOpenDisclaimer={() => setShowDisclaimer(true)}
         />
       )}
 
@@ -1031,6 +1050,7 @@ export default function App() {
             notify(editingListing ? 'Perubahan lapak disimpan.' : 'Iklan lapak berhasil ditayangkan!');
             loadListings(isAdmin);
           }}
+          onOpenDisclaimer={() => setShowDisclaimer(true)}
         />
       )}
 
@@ -1071,6 +1091,19 @@ export default function App() {
             setEditingListing(item);
             setShowCreateModal(true);
           }}
+        />
+      )}
+
+      {showDisclaimer && (
+        <DisclaimerModal
+          onClose={() => setShowDisclaimer(false)}
+          onContactAdmin={() =>
+            openAdminWa({
+              topic: 'Laporan Pelanggaran Konten',
+              message:
+                'Halo Admin LAPUS SMKN 1 Bogor, saya ingin melaporkan postingan atau transaksi yang perlu ditinjau terkait ketentuan Disclaimer.',
+            })
+          }
         />
       )}
     </div>
