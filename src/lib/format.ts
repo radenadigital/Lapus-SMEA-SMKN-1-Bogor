@@ -20,7 +20,7 @@ export function normalizeWhatsapp(raw: string): string {
 }
 
 export function buildWaLink(phone: string, text: string): string {
-  const clean = normalizeWhatsapp(phone) || '6281200001999';
+  const clean = normalizeWhatsapp(phone) || '6285811391953';
   return `https://wa.me/${clean}?text=${encodeURIComponent(text)}`;
 }
 

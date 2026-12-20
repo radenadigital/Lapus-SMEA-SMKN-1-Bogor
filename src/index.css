@@ -5,17 +5,15 @@
   --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --color-canvas: #f7f8f7;
-  --color-surface: #ffffff;
-  --color-surface-muted: #eff2f0;
-  --color-line: #e2e7e4;
-  --color-ink: #111816;
-  --color-ink-muted: #56635e;
-  --color-emerald-brand: #0f5a41;
-  --color-emerald-brand-hover: #0a4330;
-  --color-emerald-soft: #eaf3ef;
-  --color-amber-ink: #8a4b00;
-  --color-amber-soft: #fef3dc;
+  --color-forest-canvas: #0b1f17;
+  --color-forest-surface: #122d22;
+  --color-forest-muted: #18392b;
+  --color-forest-line: #244f3c;
+  --color-ivory-ink: #f6f2e7;
+  --color-sage-muted: #b7c8bf;
+  --color-gold-brand: #d4af37;
+  --color-gold-hover: #e2c158;
+  --color-gold-soft: #292616;
 }
 
 @layer base {
@@ -23,10 +21,25 @@
     font-family: var(--font-sans);
     scroll-behavior: smooth;
     -webkit-tap-highlight-color: transparent;
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: #0b1f17;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 15% 0%, rgba(212, 175, 55, 0.11), transparent 55%),
+      radial-gradient(ellipse 70% 45% at 88% 12%, rgba(28, 94, 67, 0.32), transparent 60%);
+    background-attachment: fixed;
+    color: #f6f2e7;
   }
 
   h1, h2, h3, h4, .font-display {
     font-family: var(--font-display);
+  }
+
+  ::selection {
+    background-color: rgba(212, 175, 55, 0.35);
+    color: #f6f2e7;
   }
 
   .tabular-nums {

@@ -21,6 +21,7 @@ import {
   ShieldCheck,
   ShoppingBag,
   Trash2,
+  Truck,
   X,
 } from 'lucide-react';
 import {
@@ -36,7 +37,10 @@ import type {
   ListingComment,
   MemberPrivate,
   PublicProfile,
+  ShippingMethod,
 } from '../types/lapus';
+
+import type { AdminWaPreset } from './FloatingAdminWA';
 
 interface ListingDetailModalProps {
   listing: Listing;
@@ -50,6 +54,7 @@ interface ListingDetailModalProps {
   onRequestLogin: () => void;
   onRequestRegister: () => void;
   onListingChanged: () => void;
+  onOpenAdminWa: (preset?: AdminWaPreset) => void;
 }
 
 export const ListingDetailModal: React.FC<ListingDetailModalProps> = ({
@@ -64,6 +69,7 @@ export const ListingDetailModal: React.FC<ListingDetailModalProps> = ({
   onRequestLogin,
   onRequestRegister,
   onListingChanged,
+  onOpenAdminWa,
 }) => {
   const [photoIdx, setPhotoIdx] = useState(0);
   const [imgErrors, setImgErrors] = useState<Record<number, boolean>>({});
@@ -72,10 +78,18 @@ export const ListingDetailModal: React.FC<ListingDetailModalProps> = ({
   const [commentText, setCommentText] = useState('');
   const [submittingComment, setSubmittingComment] = useState(false);
 
+  const availableShipping: ShippingMethod[] =
+    listing.shippingMethods && listing.shippingMethods.length > 0
+      ? listing.shippingMethods
+      : ['COD'];
+
   const [showCodForm, setShowCodForm] = useState(false);
   const [qty, setQty] = useState(1);
   const [buyerWa, setBuyerWa] = useState(privateProfile?.whatsapp || '');
-  const [meetingPoint, setMeetingPoint] = useState(listing.codArea);
+  const [selectedShipping, setSelectedShipping] = useState<ShippingMethod>(availableShipping[0]);
+  const [meetingPoint, setMeetingPoint] = useState(
+    availableShipping[0] === 'Via Email' ? '' : listing.codArea,
+  );
   const [orderNote, setOrderNote] = useState('');
   const [submittingCod, setSubmittingCod] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
@@ -205,7 +219,13 @@ export const ListingDetailModal: React.FC<ListingDetailModalProps> = ({
       return;
     }
     if (meetingPoint.trim().length < 3) {
-      setErrorMsg('Sebutkan titik temu COD di area Bogor atau sekitar.');
+      setErrorMsg(
+        selectedShipping === 'Via Email'
+          ? 'Masukkan alamat email tujuan pengiriman produk digital.'
+          : selectedShipping === 'Jasa Pengiriman'
+            ? 'Masukkan alamat atau kecamatan tujuan pengiriman.'
+            : 'Sebutkan titik temu COD di area Bogor atau sekitar.',
+      );
       return;
     }
 
@@ -221,6 +241,7 @@ export const ListingDetailModal: React.FC<ListingDetailModalProps> = ({
         buyerName: profile.displayName.slice(0, 80),
         buyerWa: waClean,
         quantity: Math.max(1, Math.min(999, Math.round(qty))),
+        shippingMethod: selectedShipping,
         meetingPoint: meetingPoint.trim().slice(0, 160),
         note: orderNote.trim().slice(0, 300),
         status: 'diajukan',
@@ -228,7 +249,7 @@ export const ListingDetailModal: React.FC<ListingDetailModalProps> = ({
         updatedAt: serverTimestamp(),
       });
       setFeedback(
-        'Permintaan COD tersimpan di menu Transaksi Anda. Anda juga dapat langsung mengonfirmasi lewat WhatsApp.',
+        'Pengajuan pesanan tersimpan di menu Transaksi Anda. Anda juga dapat langsung mengonfirmasi lewat WhatsApp.',
       );
       setShowCodForm(false);
     } catch (err) {
@@ -279,27 +300,28 @@ export const ListingDetailModal: React.FC<ListingDetailModalProps> = ({
     }
   };
 
+  const shippingSummary = availableShipping.join(', ');
   const targetWa = listing.contactWa || settings.adminWhatsapp;
   const waGreeting = listing.contactWa
-    ? `Halo Kak ${listing.sellerName} (Angk. ${listing.sellerAngkatan}), saya tertarik dengan "${listing.title}" (${formatRupiah(listing.price)}) di LAPUS SMKN 1 Bogor. Apakah masih tersedia untuk ${listing.paymentMethod} area ${listing.codArea}?`
+    ? `Halo Kak ${listing.sellerName} (Angk. ${listing.sellerAngkatan}), saya tertarik dengan "${listing.title}" (${formatRupiah(listing.price)}) di LAPUS SMKN 1 Bogor. Pembayaran: ${listing.paymentMethod}, Pengiriman: ${shippingSummary}. Apakah masih tersedia?`
     : `Halo ${settings.adminName}, saya ingin dibantu hubungkan ke penjual "${listing.title}" atas nama Kak ${listing.sellerName} (Angk. ${listing.sellerAngkatan}) di LAPUS SMKN 1 Bogor.`;
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/55 backdrop-blur-sm p-0 sm:p-4"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/72 backdrop-blur-sm p-0 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-label={listing.title}
     >
-      <div className="w-full sm:max-w-4xl max-h-[92vh] bg-white rounded-t-3xl sm:rounded-2xl overflow-hidden flex flex-col border border-[#E2E7E4]">
-        <div className="flex items-center justify-between px-5 py-3.5 border-b border-[#E2E7E4] shrink-0">
-          <p className="text-xs font-medium text-[#56635E] truncate">
+      <div className="w-full sm:max-w-4xl max-h-[92vh] bg-[#122D22] rounded-t-3xl sm:rounded-2xl overflow-hidden flex flex-col border border-[#244F3C]">
+        <div className="flex items-center justify-between px-5 py-3.5 border-b border-[#244F3C] shrink-0">
+          <p className="text-xs font-medium text-[#B7C8BF] truncate">
             {listing.category} · {listing.condition}
           </p>
           <button
             type="button"
             onClick={onClose}
-            className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg text-[#56635E] hover:bg-[#EFF2F0]"
+            className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg text-[#B7C8BF] hover:bg-[#18392B]"
             aria-label="Tutup detail produk"
           >
             <X className="w-5 h-5" />
@@ -309,8 +331,8 @@ export const ListingDetailModal: React.FC<ListingDetailModalProps> = ({
         <div className="overflow-y-auto flex-1">
           <div className="grid grid-cols-1 lg:grid-cols-12">
             {/* Gallery (Max 3 photos) */}
-            <div className="lg:col-span-7 bg-[#EFF2F0] p-4 sm:p-6 flex flex-col">
-              <div className="relative aspect-[4/3] w-full rounded-xl overflow-hidden bg-white">
+            <div className="lg:col-span-7 bg-[#18392B] p-4 sm:p-6 flex flex-col">
+              <div className="relative aspect-[4/3] w-full rounded-xl overflow-hidden bg-[#122D22]">
                 {!imgErrors[photoIdx] && photos[photoIdx] ? (
                   <img
                     src={photos[photoIdx]}
@@ -320,7 +342,7 @@ export const ListingDetailModal: React.FC<ListingDetailModalProps> = ({
                     className="w-full h-full object-cover"
                   />
                 ) : (
-                  <div className="w-full h-full flex flex-col items-center justify-center text-[#56635E]">
+                  <div className="w-full h-full flex flex-col items-center justify-center text-[#B7C8BF]">
                     <ShoppingBag className="w-10 h-10 mb-2 opacity-60" />
                     <span className="text-xs">Foto tidak tersedia</span>
                   </div>
@@ -331,7 +353,7 @@ export const ListingDetailModal: React.FC<ListingDetailModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setPhotoIdx((p) => (p - 1 + photos.length) % photos.length)}
-                      className="absolute left-3 top-1/2 -translate-y-1/2 min-h-[40px] min-w-[40px] rounded-full bg-white/90 text-[#111816] flex items-center justify-center shadow-sm hover:bg-white"
+                      className="absolute left-3 top-1/2 -translate-y-1/2 min-h-[40px] min-w-[40px] rounded-full bg-[#122D22]/90 text-[#F6F2E7] flex items-center justify-center shadow-sm hover:bg-[#18392B]"
                       aria-label="Foto sebelumnya"
                     >
                       <ChevronLeft className="w-5 h-5" />
@@ -339,7 +361,7 @@ export const ListingDetailModal: React.FC<ListingDetailModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setPhotoIdx((p) => (p + 1) % photos.length)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 min-h-[40px] min-w-[40px] rounded-full bg-white/90 text-[#111816] flex items-center justify-center shadow-sm hover:bg-white"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 min-h-[40px] min-w-[40px] rounded-full bg-[#122D22]/90 text-[#F6F2E7] flex items-center justify-center shadow-sm hover:bg-[#18392B]"
                       aria-label="Foto berikutnya"
                     >
                       <ChevronRight className="w-5 h-5" />
@@ -356,19 +378,19 @@ export const ListingDetailModal: React.FC<ListingDetailModalProps> = ({
                       type="button"
                       onClick={() => setPhotoIdx(i)}
                       className={`w-20 aspect-[4/3] rounded-lg overflow-hidden border-2 transition-colors ${
-                        i === photoIdx ? 'border-[#0F5A41]' : 'border-transparent opacity-70 hover:opacity-100'
+                        i === photoIdx ? 'border-[#D4AF37]' : 'border-transparent opacity-70 hover:opacity-100'
                       }`}
                     >
                       <img src={src} alt={`Thumbnail ${i + 1}`} referrerPolicy="no-referrer" className="w-full h-full object-cover" />
                     </button>
                   ))}
                   {listing.isCollage && (
-                    <span className="ml-auto text-xs text-[#56635E]">Termasuk foto kolase</span>
+                    <span className="ml-auto text-xs text-[#B7C8BF]">Termasuk foto kolase</span>
                   )}
                 </div>
               )}
               {photos.length === 1 && listing.isCollage && (
-                <p className="mt-2.5 text-xs text-[#56635E]">
+                <p className="mt-2.5 text-xs text-[#B7C8BF]">
                   Penjual menggunakan format 1 kolase sesuai aturan maks. 3 foto LAPUS.
                 </p>
               )}
@@ -377,47 +399,55 @@ export const ListingDetailModal: React.FC<ListingDetailModalProps> = ({
             {/* Purchase & Seller Module */}
             <div className="lg:col-span-5 p-5 sm:p-6 flex flex-col">
               {listing.status === 'sold' && (
-                <p className="mb-2 text-xs font-semibold text-[#8A4B00]">Status: Sudah Terjual</p>
+                <p className="mb-2 text-xs font-semibold text-[#F2D88A]">Status: Sudah Terjual</p>
               )}
 
-              <h2 className="font-display text-xl sm:text-2xl font-bold text-[#111816] leading-snug">
+              <h2 className="font-display text-xl sm:text-2xl font-bold text-[#F6F2E7] leading-snug">
                 {listing.title}
               </h2>
 
-              <p className="mt-2 font-mono text-2xl font-semibold text-[#0F5A41] tabular-nums">
+              <p className="mt-2 font-mono text-2xl font-semibold text-[#E2C158] tabular-nums">
                 {formatRupiah(listing.price)}
               </p>
 
-              <div className="mt-4 py-3.5 border-y border-[#E2E7E4] space-y-2 text-sm">
-                <div className="flex items-center gap-2 text-[#111816]">
-                  <BadgeCheck className="w-4 h-4 text-[#0F5A41] shrink-0" />
+              <div className="mt-4 py-3.5 border-y border-[#244F3C] space-y-2 text-sm">
+                <div className="flex items-center gap-2 text-[#F6F2E7]">
+                  <BadgeCheck className="w-4 h-4 text-[#E2C158] shrink-0" />
                   <span className="font-medium truncate">{listing.sellerName}</span>
-                  <span className="text-[#56635E] text-xs shrink-0 tabular-nums">
+                  <span className="text-[#B7C8BF] text-xs shrink-0 tabular-nums">
                     Angk. {listing.sellerAngkatan}
                   </span>
                 </div>
-                <p className="text-xs text-[#56635E] pl-6">{listing.sellerJurusan}</p>
-                <div className="flex items-center gap-2 text-sm text-[#111816] pt-1">
-                  <MapPin className="w-4 h-4 text-[#56635E] shrink-0" />
+                <p className="text-xs text-[#B7C8BF] pl-6">{listing.sellerJurusan}</p>
+                <div className="flex items-center gap-2 text-sm text-[#F6F2E7] pt-1">
+                  <MapPin className="w-4 h-4 text-[#B7C8BF] shrink-0" />
                   <span>{listing.codArea}</span>
                 </div>
-                <div className="flex items-start gap-2 text-xs text-[#0F5A41] pt-1">
+                <div className="flex items-center gap-2 text-xs text-[#F6F2E7]">
+                  <Truck className="w-4 h-4 text-[#B7C8BF] shrink-0" />
+                  <span>Pengiriman: {shippingSummary}</span>
+                </div>
+                <div className="flex items-start gap-2 text-xs text-[#E2C158] pt-1">
                   <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5" />
-                  <span>{listing.paymentMethod} — utamakan cek barang sebelum bayar.</span>
+                  <span>
+                    {listing.paymentMethod === 'Transfer'
+                      ? 'Transfer — pastikan transaksi aman sesama alumni terverifikasi.'
+                      : `${listing.paymentMethod} — utamakan cek barang sebelum bayar.`}
+                  </span>
                 </div>
               </div>
 
-              <p className="mt-4 text-sm text-[#394540] leading-relaxed whitespace-pre-line">
+              <p className="mt-4 text-sm text-[#DDE6E0] leading-relaxed whitespace-pre-line">
                 {listing.description}
               </p>
 
               {feedback && (
-                <div className="mt-4 p-3 rounded-xl bg-[#EAF3EF] text-[#0F5A41] text-xs leading-relaxed">
+                <div className="mt-4 p-3 rounded-xl bg-[#18392B] text-[#F2D88A] border border-[#D4AF37]/30 text-xs leading-relaxed">
                   {feedback}
                 </div>
               )}
               {errorMsg && (
-                <div className="mt-4 p-3 rounded-xl bg-[#FDECEC] text-[#8F1D1D] text-xs leading-relaxed">
+                <div className="mt-4 p-3 rounded-xl bg-[#351919] text-[#F9B4B4] border border-[#8F3A3A]/50 text-xs leading-relaxed">
                   {errorMsg}
                 </div>
               )}
@@ -430,14 +460,14 @@ export const ListingDetailModal: React.FC<ListingDetailModalProps> = ({
                       <button
                         type="button"
                         onClick={() => onEdit(listing)}
-                        className="min-h-[44px] rounded-xl border border-[#E2E7E4] text-sm font-medium text-[#111816] hover:bg-[#EFF2F0] transition-colors"
+                        className="min-h-[44px] rounded-xl bg-transparent border border-[#244F3C] text-sm font-medium text-[#F6F2E7] hover:bg-[#18392B] transition-colors"
                       >
                         Edit Lapak
                       </button>
                       <button
                         type="button"
                         onClick={handleToggleSold}
-                        className="min-h-[44px] rounded-xl bg-[#0F5A41] text-white text-sm font-medium hover:bg-[#0A4330] transition-colors"
+                        className="min-h-[44px] rounded-xl bg-[#D4AF37] text-[#0B1F17] font-semibold text-sm font-medium hover:bg-[#E2C158] transition-colors"
                       >
                         {listing.status === 'active' ? 'Tandai Terjual' : 'Aktifkan Lagi'}
                       </button>
@@ -445,7 +475,7 @@ export const ListingDetailModal: React.FC<ListingDetailModalProps> = ({
                     <button
                       type="button"
                       onClick={handleDeleteListing}
-                      className="w-full min-h-[40px] rounded-xl text-xs font-medium text-[#8F1D1D] hover:bg-[#FDECEC] transition-colors"
+                      className="w-full min-h-[40px] rounded-xl text-xs font-medium text-[#F9A8A8] hover:bg-[#351919] transition-colors"
                     >
                       Hapus Postingan
                     </button>
@@ -460,27 +490,45 @@ export const ListingDetailModal: React.FC<ListingDetailModalProps> = ({
                           if (!profile) return onRequestRegister();
                           setShowCodForm(true);
                         }}
-                        className="w-full min-h-[46px] rounded-xl bg-[#0F5A41] text-white text-sm font-medium hover:bg-[#0A4330] transition-colors"
+                        className="w-full min-h-[46px] rounded-xl bg-[#D4AF37] text-[#0B1F17] font-semibold text-sm font-medium hover:bg-[#E2C158] transition-colors"
                       >
-                        Ajukan Pesanan COD
+                        {availableShipping.includes('COD') ? 'Ajukan Pesanan COD' : 'Ajukan Pesanan'}
                       </button>
                     )}
 
-                    <a
-                      href={buildWaLink(targetWa, waGreeting)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="w-full min-h-[44px] rounded-xl border border-[#E2E7E4] bg-white text-[#111816] text-sm font-medium hover:bg-[#EFF2F0] transition-colors inline-flex items-center justify-center gap-2"
-                    >
-                      <MessageCircle className="w-4 h-4 text-[#0F5A41]" />
-                      {listing.contactWa ? 'Chat WA Penjual' : 'Hubungi Lewat WA Admin'}
-                    </a>
+                    {listing.contactWa ? (
+                      <a
+                        href={buildWaLink(targetWa, waGreeting)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="w-full min-h-[44px] rounded-xl border border-[#244F3C] bg-[#122D22] text-[#F6F2E7] text-sm font-medium hover:bg-[#18392B] transition-colors inline-flex items-center justify-center gap-2"
+                      >
+                        <MessageCircle className="w-4 h-4 text-[#E2C158]" />
+                        Chat WA Penjual
+                      </a>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onClose();
+                          onOpenAdminWa({
+                            topic: 'Tanya Produk / Bantuan COD',
+                            productTitle: listing.title,
+                            message: `Saya tertarik dengan "${listing.title}" (${formatRupiah(listing.price)}) oleh Kak ${listing.sellerName} (Angk. ${listing.sellerAngkatan}). Mohon bantu hubungkan untuk transaksi ${listing.paymentMethod}, pengiriman ${shippingSummary} (${listing.codArea}).`,
+                          });
+                        }}
+                        className="w-full min-h-[44px] rounded-xl border border-[#244F3C] bg-[#122D22] text-[#F6F2E7] text-sm font-medium hover:bg-[#18392B] transition-colors inline-flex items-center justify-center gap-2"
+                      >
+                        <MessageCircle className="w-4 h-4 text-[#E2C158]" />
+                        Hubungi Lewat WA Admin
+                      </button>
+                    )}
 
                     {isAdmin && (
                       <button
                         type="button"
                         onClick={handleDeleteListing}
-                        className="w-full min-h-[40px] rounded-xl text-xs font-medium text-[#8F1D1D] hover:bg-[#FDECEC] transition-colors"
+                        className="w-full min-h-[40px] rounded-xl text-xs font-medium text-[#F9A8A8] hover:bg-[#351919] transition-colors"
                       >
                         Hapus Iklan (Moderasi Admin)
                       </button>
@@ -490,66 +538,100 @@ export const ListingDetailModal: React.FC<ListingDetailModalProps> = ({
               </div>
 
               {showCodForm && (
-                <form onSubmit={handleSubmitCod} className="mt-4 pt-4 border-t border-[#E2E7E4] space-y-3">
-                  <p className="text-xs font-semibold text-[#111816]">Formulir Pengajuan COD</p>
+                <form onSubmit={handleSubmitCod} className="mt-4 pt-4 border-t border-[#244F3C] space-y-3">
+                  <p className="text-xs font-semibold text-[#F6F2E7]">Formulir Pengajuan Pesanan</p>
+                  {availableShipping.length > 1 && (
+                    <div>
+                      <label className="block text-xs text-[#B7C8BF] mb-1">Metode Pengiriman</label>
+                      <select
+                        value={selectedShipping}
+                        onChange={(e) => {
+                          const next = e.target.value as ShippingMethod;
+                          setSelectedShipping(next);
+                          if (next === 'Via Email') setMeetingPoint('');
+                          else if (next === 'COD' && !meetingPoint) setMeetingPoint(listing.codArea);
+                        }}
+                        className="w-full min-h-[40px] px-3 rounded-lg bg-[#0B1F17] border border-[#244F3C] text-[#F6F2E7] text-sm"
+                      >
+                        {availableShipping.map((m) => (
+                          <option key={m} value={m}>
+                            {m}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
                   <div className="grid grid-cols-3 gap-2.5">
                     <div>
-                      <label className="block text-xs text-[#56635E] mb-1">Jumlah</label>
+                      <label className="block text-xs text-[#B7C8BF] mb-1">Jumlah</label>
                       <input
                         type="number"
                         min={1}
                         max={999}
                         value={qty}
                         onChange={(e) => setQty(Number(e.target.value))}
-                        className="w-full min-h-[40px] px-3 rounded-lg border border-[#E2E7E4] text-sm tabular-nums"
+                        className="w-full min-h-[40px] px-3 rounded-lg bg-[#0B1F17] border border-[#244F3C] text-[#F6F2E7] placeholder:text-[#7E9A8C] text-sm tabular-nums"
                       />
                     </div>
                     <div className="col-span-2">
-                      <label className="block text-xs text-[#56635E] mb-1">No. WA Pembeli</label>
+                      <label className="block text-xs text-[#B7C8BF] mb-1">No. WA Pembeli</label>
                       <input
                         type="tel"
                         required
                         value={buyerWa}
                         onChange={(e) => setBuyerWa(e.target.value)}
                         placeholder="0812xxxxxxxx"
-                        className="w-full min-h-[40px] px-3 rounded-lg border border-[#E2E7E4] text-sm tabular-nums"
+                        className="w-full min-h-[40px] px-3 rounded-lg bg-[#0B1F17] border border-[#244F3C] text-[#F6F2E7] placeholder:text-[#7E9A8C] text-sm tabular-nums"
                       />
                     </div>
                   </div>
                   <div>
-                    <label className="block text-xs text-[#56635E] mb-1">Titik Temu COD</label>
+                    <label className="block text-xs text-[#B7C8BF] mb-1">
+                      {selectedShipping === 'Via Email'
+                        ? 'Alamat Email Tujuan'
+                        : selectedShipping === 'Jasa Pengiriman'
+                          ? 'Alamat Pengiriman'
+                          : 'Titik Temu COD'}
+                    </label>
                     <input
                       type="text"
                       required
                       maxLength={160}
                       value={meetingPoint}
                       onChange={(e) => setMeetingPoint(e.target.value)}
-                      className="w-full min-h-[40px] px-3 rounded-lg border border-[#E2E7E4] text-sm"
+                      placeholder={
+                        selectedShipping === 'Via Email'
+                          ? 'nama@email.com'
+                          : selectedShipping === 'Jasa Pengiriman'
+                            ? 'Alamat lengkap & kota tujuan'
+                            : 'Stasiun Bogor / Botani Square'
+                      }
+                      className="w-full min-h-[40px] px-3 rounded-lg bg-[#0B1F17] border border-[#244F3C] text-[#F6F2E7] placeholder:text-[#7E9A8C] text-sm"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs text-[#56635E] mb-1">Catatan (opsional)</label>
+                    <label className="block text-xs text-[#B7C8BF] mb-1">Catatan (opsional)</label>
                     <input
                       type="text"
                       maxLength={300}
                       value={orderNote}
                       onChange={(e) => setOrderNote(e.target.value)}
                       placeholder="Ukuran, rasa, atau jam ketemuan"
-                      className="w-full min-h-[40px] px-3 rounded-lg border border-[#E2E7E4] text-sm"
+                      className="w-full min-h-[40px] px-3 rounded-lg bg-[#0B1F17] border border-[#244F3C] text-[#F6F2E7] placeholder:text-[#7E9A8C] text-sm"
                     />
                   </div>
                   <div className="flex gap-2">
                     <button
                       type="button"
                       onClick={() => setShowCodForm(false)}
-                      className="flex-1 min-h-[40px] rounded-lg border border-[#E2E7E4] text-xs font-medium text-[#56635E]"
+                      className="flex-1 min-h-[40px] rounded-lg bg-transparent border border-[#244F3C] text-xs font-medium text-[#B7C8BF]"
                     >
                       Batal
                     </button>
                     <button
                       type="submit"
                       disabled={submittingCod}
-                      className="flex-1 min-h-[40px] rounded-lg bg-[#0F5A41] text-white text-xs font-medium disabled:opacity-50"
+                      className="flex-1 min-h-[40px] rounded-lg bg-[#D4AF37] text-[#0B1F17] font-semibold text-xs font-medium disabled:opacity-50"
                     >
                       {submittingCod ? 'Menyimpan...' : `Kirim (${formatRupiah(listing.price * Math.max(1, qty))})`}
                     </button>
@@ -560,8 +642,8 @@ export const ListingDetailModal: React.FC<ListingDetailModalProps> = ({
           </div>
 
           {/* Comments Section */}
-          <div className="p-5 sm:p-6 border-t border-[#E2E7E4] bg-[#F7F8F7]">
-            <h3 className="font-display text-base font-semibold text-[#111816]">
+          <div className="p-5 sm:p-6 border-t border-[#244F3C] bg-[#0B1F17]">
+            <h3 className="font-display text-base font-semibold text-[#F6F2E7]">
               Tanya & Ulasan Alumni ({comments.length})
             </h3>
 
@@ -576,12 +658,12 @@ export const ListingDetailModal: React.FC<ListingDetailModalProps> = ({
                     ? 'Tanya stok, varian, atau jadwal COD...'
                     : 'Login & verifikasi alumni untuk menulis komentar'
                 }
-                className="flex-1 min-h-[44px] px-4 rounded-xl bg-white border border-[#E2E7E4] text-sm focus:outline-none focus:border-[#0F5A41]"
+                className="flex-1 min-h-[44px] px-4 rounded-xl bg-[#0B1F17] border border-[#244F3C] text-[#F6F2E7] placeholder:text-[#7E9A8C] text-sm focus:outline-none focus:border-[#D4AF37]"
               />
               <button
                 type="submit"
                 disabled={submittingComment}
-                className="min-h-[44px] min-w-[44px] px-4 rounded-xl bg-[#0F5A41] text-white text-sm font-medium inline-flex items-center justify-center gap-1.5 hover:bg-[#0A4330] disabled:opacity-50 shrink-0"
+                className="min-h-[44px] min-w-[44px] px-4 rounded-xl bg-[#D4AF37] text-[#0B1F17] font-semibold text-sm font-medium inline-flex items-center justify-center gap-1.5 hover:bg-[#E2C158] disabled:opacity-50 shrink-0"
                 aria-label="Kirim komentar"
               >
                 <Send className="w-4 h-4" />
@@ -591,29 +673,29 @@ export const ListingDetailModal: React.FC<ListingDetailModalProps> = ({
 
             <div className="mt-4 space-y-3">
               {loadingComments ? (
-                <p className="text-xs text-[#56635E]">Memuat komentar...</p>
+                <p className="text-xs text-[#B7C8BF]">Memuat komentar...</p>
               ) : comments.length === 0 ? (
-                <p className="text-xs text-[#56635E]">
+                <p className="text-xs text-[#B7C8BF]">
                   Belum ada pertanyaan. Jadilah alumni pertama yang menyapa penjual.
                 </p>
               ) : (
                 comments.map((c) => (
                   <div
                     key={c.id}
-                    className="bg-white border border-[#E2E7E4] rounded-xl p-3.5 flex items-start justify-between gap-3"
+                    className="bg-[#122D22] border border-[#244F3C] rounded-xl p-3.5 flex items-start justify-between gap-3"
                   >
                     <div className="min-w-0">
-                      <p className="text-xs text-[#56635E] tabular-nums">
-                        <span className="font-semibold text-[#111816]">{c.authorName}</span> · Angk.{' '}
+                      <p className="text-xs text-[#B7C8BF] tabular-nums">
+                        <span className="font-semibold text-[#F6F2E7]">{c.authorName}</span> · Angk.{' '}
                         {c.authorAngkatan} · {formatRelativeTime(c.createdAt)}
                       </p>
-                      <p className="mt-1 text-sm text-[#111816] leading-relaxed">{c.body}</p>
+                      <p className="mt-1 text-sm text-[#F6F2E7] leading-relaxed">{c.body}</p>
                     </div>
                     {(userUid === c.authorUid || isAdmin) && (
                       <button
                         type="button"
                         onClick={() => handleDeleteComment(c.id)}
-                        className="p-2 text-[#56635E] hover:text-[#8F1D1D] shrink-0"
+                        className="p-2 text-[#B7C8BF] hover:text-[#F9A8A8] shrink-0"
                         aria-label="Hapus komentar"
                       >
                         <Trash2 className="w-4 h-4" />

@@ -24,6 +24,7 @@ export type ListingCategory =
   | 'Fashion & Batik'
   | 'Jasa & Servis'
   | 'Elektronik & Gadget'
+  | 'Produk Digital'
   | 'Rumah Tangga'
   | 'Preloved';
 
@@ -32,6 +33,7 @@ export const CATEGORY_OPTIONS: ListingCategory[] = [
   'Fashion & Batik',
   'Jasa & Servis',
   'Elektronik & Gadget',
+  'Produk Digital',
   'Rumah Tangga',
   'Preloved',
 ];
@@ -39,12 +41,20 @@ export const CATEGORY_OPTIONS: ListingCategory[] = [
 export type ListingCondition = 'Baru' | 'Pre-Order' | 'Bekas Layak' | 'Jasa';
 export const CONDITION_OPTIONS: ListingCondition[] = ['Baru', 'Pre-Order', 'Bekas Layak', 'Jasa'];
 
-export type PaymentMethod = 'COD / Bayar di Tempat' | 'Bayar Setelah Sampai' | 'COD + Transfer';
+export type PaymentMethod =
+  | 'COD / Bayar di Tempat'
+  | 'Bayar Setelah Sampai'
+  | 'COD + Transfer'
+  | 'Transfer';
 export const PAYMENT_OPTIONS: PaymentMethod[] = [
   'COD / Bayar di Tempat',
   'Bayar Setelah Sampai',
   'COD + Transfer',
+  'Transfer',
 ];
+
+export type ShippingMethod = 'Jasa Pengiriman' | 'Via Email' | 'COD';
+export const SHIPPING_OPTIONS: ShippingMethod[] = ['Jasa Pengiriman', 'Via Email', 'COD'];
 
 export type CommunityTopic =
   | 'Dicari / WTB'
@@ -77,17 +87,18 @@ export interface AppSettings {
 
 export const DEFAULT_SETTINGS: AppSettings = {
   groupName: 'LAPUS SMEA/SMKN 1 Bogor',
-  groupTagline: 'Lapak Alumnus SMEA-SMKN 1 Bogor — rapi, terverifikasi, dan utamakan COD.',
-  adminWhatsapp: '6281200001999',
-  adminName: 'Admin LAPUS Bogor',
+  groupTagline: 'Lapak Usaha Alumni SMEA/SMKN 1 Bogor — rapi, terverifikasi, dan utamakan COD.',
+  adminWhatsapp: '6285811391953',
+  adminName: 'Admin LAPUS SMKN 1 Bogor',
   codGuidance: 'Dilarang berjualan fiktif. Utamakan COD atau bayar setelah barang sampai di titik temu area Bogor.',
 };
 
 export interface PublicProfile {
   uid: string;
   displayName: string;
+  nickname?: string;
   angkatan: number;
-  jurusan: JurusanOption;
+  jurusan: string;
   businessName: string;
   bio: string;
   cityArea: string;
@@ -101,10 +112,11 @@ export interface PublicProfile {
 export interface MemberPrivate {
   uid: string;
   fullName: string;
+  nickname?: string;
   email: string;
   whatsapp: string;
   angkatan: number;
-  jurusan: JurusanOption;
+  jurusan: string;
   proofNote: string;
   verificationStatus: VerificationStatus;
   adminNote: string;
@@ -124,6 +136,7 @@ export interface Listing {
   category: ListingCategory;
   condition: ListingCondition;
   paymentMethod: PaymentMethod;
+  shippingMethods?: ShippingMethod[];
   codArea: string;
   contactWa: string;
   photos: string[];
@@ -156,6 +169,7 @@ export interface CodInquiry {
   buyerName: string;
   buyerWa: string;
   quantity: number;
+  shippingMethod?: ShippingMethod;
   meetingPoint: string;
   note: string;
   status: InquiryStatus;
@@ -306,7 +320,7 @@ export const SEED_POSTS_TEMPLATE: Array<{
   content: string;
 }> = [
   {
-    authorName: 'Admin LAPUS Bogor',
+    authorName: 'Admin LAPUS SMKN 1 Bogor',
     authorAngkatan: 2001,
     authorJurusan: 'Akuntansi',
     topic: 'Info Reuni & Kabar',

@@ -17,9 +17,9 @@ export const ListingCard: React.FC<ListingCardProps> = ({ listing, onSelect }) =
     <button
       type="button"
       onClick={() => onSelect(listing)}
-      className="group text-left w-full flex flex-col bg-white border border-[#E2E7E4] rounded-2xl overflow-hidden transition-transform duration-200 hover:-translate-y-0.5 hover:border-[#C7D1CC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F5A41]"
+      className="group text-left w-full flex flex-col bg-[#122D22] border border-[#244F3C] rounded-2xl overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D4AF37]/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]"
     >
-      <div className="relative aspect-[4/3] w-full bg-[#EFF2F0] overflow-hidden">
+      <div className="relative aspect-[4/3] w-full bg-[#18392B] overflow-hidden">
         {!imgError && cover ? (
           <img
             src={cover}
@@ -30,48 +30,58 @@ export const ListingCard: React.FC<ListingCardProps> = ({ listing, onSelect }) =
             loading="lazy"
           />
         ) : (
-          <div className="w-full h-full flex flex-col items-center justify-center p-4 bg-gradient-to-br from-[#EFF2F0] to-[#E2EAE6] text-[#56635E]">
-            <ShoppingBag className="w-8 h-8 mb-2 opacity-60" />
+          <div className="w-full h-full flex flex-col items-center justify-center p-4 bg-gradient-to-br from-[#18392B] to-[#0B1F17] text-[#B7C8BF]">
+            <ShoppingBag className="w-8 h-8 mb-2 text-[#D4AF37]/70" />
             <span className="text-xs font-medium text-center line-clamp-2">{listing.title}</span>
           </div>
         )}
 
         {listing.status === 'sold' && (
-          <div className="absolute inset-0 bg-[#111816]/55 flex items-center justify-center">
-            <span className="px-3 py-1 rounded-lg bg-white text-[#111816] text-xs font-semibold">
+          <div className="absolute inset-0 bg-[#0B1F17]/70 flex items-center justify-center">
+            <span className="px-3 py-1 rounded-lg bg-[#D4AF37] text-[#0B1F17] text-xs font-semibold">
               Terjual
             </span>
           </div>
         )}
 
         {photoCount > 1 && listing.status !== 'sold' && (
-          <div className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 px-2 py-1 rounded-md bg-black/65 text-white text-[11px] font-medium tabular-nums">
-            <Layers className="w-3 h-3" />
+          <div className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 px-2 py-1 rounded-md bg-[#0B1F17]/80 border border-[#D4AF37]/35 text-[#F6F2E7] text-[11px] font-medium tabular-nums">
+            <Layers className="w-3 h-3 text-[#D4AF37]" />
             {photoCount} foto
           </div>
         )}
       </div>
 
       <div className="p-4 flex flex-col flex-1">
-        <div className="flex items-center gap-1.5 text-xs text-[#56635E] truncate">
+        <div className="flex items-center gap-1.5 text-xs text-[#B7C8BF] truncate">
           <span className="truncate">{listing.category}</span>
           <span aria-hidden="true">·</span>
           <span className="shrink-0">{listing.condition}</span>
         </div>
 
-        <h3 className="mt-1.5 font-display text-[15px] font-semibold text-[#111816] leading-snug line-clamp-2 min-h-[2.6em]">
+        <h3 className="mt-1.5 font-display text-[15px] font-semibold text-[#F6F2E7] leading-snug line-clamp-2 min-h-[2.6em]">
           {listing.title}
         </h3>
 
-        <p className="mt-2 font-mono text-[15px] font-semibold text-[#0F5A41] tabular-nums">
+        <p className="mt-2 font-mono text-[15px] font-semibold text-[#E2C158] tabular-nums">
           {formatRupiah(listing.price)}
         </p>
 
-        <div className="mt-auto pt-3 border-t border-[#EFF2F0] flex items-center justify-between gap-2 text-xs text-[#56635E]">
+        <div className="mt-auto pt-3 border-t border-[#1D4232] flex items-center justify-between gap-2 text-xs text-[#B7C8BF]">
           <span className="truncate">
             {listing.sellerName} · Angk. {listing.sellerAngkatan}
           </span>
-          <span className="shrink-0 font-medium text-[#111816]">COD</span>
+          <span className="shrink-0 font-semibold text-[#D4AF37]">
+            {(() => {
+              const methods =
+                listing.shippingMethods && listing.shippingMethods.length > 0
+                  ? listing.shippingMethods
+                  : ['COD'];
+              const first =
+                methods[0] === 'Jasa Pengiriman' ? 'Jasa Kirim' : methods[0];
+              return methods.length > 1 ? `${first} +${methods.length - 1}` : first;
+            })()}
+          </span>
         </div>
       </div>
     </button>

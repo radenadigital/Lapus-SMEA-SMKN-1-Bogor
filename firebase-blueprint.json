@@ -31,11 +31,9 @@
       "properties": {
         "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "displayName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "nickname": { "type": "string", "maxLength": 40 },
         "angkatan": { "type": "number" },
-        "jurusan": {
-          "type": "string",
-          "enum": ["Akuntansi", "Administrasi Perkantoran / OTKP", "Pemasaran / BDP", "RPL / PPLG", "TKJ / TJKT", "Multimedia / DKV", "Lainnya"]
-        },
+        "jurusan": { "type": "string", "minLength": 2, "maxLength": 60 },
         "businessName": { "type": "string", "maxLength": 80 },
         "bio": { "type": "string", "maxLength": 240 },
         "cityArea": { "type": "string", "maxLength": 80 },
@@ -54,13 +52,11 @@
       "properties": {
         "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "fullName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "nickname": { "type": "string", "maxLength": 40 },
         "email": { "type": "string", "minLength": 5, "maxLength": 120 },
         "whatsapp": { "type": "string", "minLength": 8, "maxLength": 20, "pattern": "^[0-9]+$" },
         "angkatan": { "type": "number" },
-        "jurusan": {
-          "type": "string",
-          "enum": ["Akuntansi", "Administrasi Perkantoran / OTKP", "Pemasaran / BDP", "RPL / PPLG", "TKJ / TJKT", "Multimedia / DKV", "Lainnya"]
-        },
+        "jurusan": { "type": "string", "minLength": 2, "maxLength": 60 },
         "proofNote": { "type": "string", "minLength": 5, "maxLength": 300 },
         "verificationStatus": { "type": "string", "enum": ["pending", "verified", "rejected"] },
         "adminNote": { "type": "string", "maxLength": 240 },
@@ -83,10 +79,14 @@
         "price": { "type": "number" },
         "category": {
           "type": "string",
-          "enum": ["Kuliner & Jajanan", "Fashion & Batik", "Jasa & Servis", "Elektronik & Gadget", "Rumah Tangga", "Preloved"]
+          "enum": ["Kuliner & Jajanan", "Fashion & Batik", "Jasa & Servis", "Elektronik & Gadget", "Produk Digital", "Rumah Tangga", "Preloved"]
         },
         "condition": { "type": "string", "enum": ["Baru", "Pre-Order", "Bekas Layak", "Jasa"] },
-        "paymentMethod": { "type": "string", "enum": ["COD / Bayar di Tempat", "Bayar Setelah Sampai", "COD + Transfer"] },
+        "paymentMethod": { "type": "string", "enum": ["COD / Bayar di Tempat", "Bayar Setelah Sampai", "COD + Transfer", "Transfer"] },
+        "shippingMethods": {
+          "type": "array",
+          "description": "1 to 3 delivery methods selected by seller: Jasa Pengiriman, Via Email, or COD."
+        },
         "codArea": { "type": "string", "minLength": 3, "maxLength": 100 },
         "contactWa": { "type": "string", "minLength": 0, "maxLength": 20 },
         "photos": { "type": "array", "description": "1 to 3 image URLs or compressed JPEG/WebP data URLs (collage allowed)." },
@@ -127,6 +127,7 @@
         "buyerName": { "type": "string", "minLength": 2, "maxLength": 80 },
         "buyerWa": { "type": "string", "minLength": 8, "maxLength": 20, "pattern": "^[0-9]+$" },
         "quantity": { "type": "number" },
+        "shippingMethod": { "type": "string", "enum": ["Jasa Pengiriman", "Via Email", "COD"] },
         "meetingPoint": { "type": "string", "minLength": 3, "maxLength": 160 },
         "note": { "type": "string", "maxLength": 300 },
         "status": { "type": "string", "enum": ["diajukan", "diproses", "selesai", "batal"] },

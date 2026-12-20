@@ -37,15 +37,7 @@ service cloud.firestore {
         get(/databases/$(database)/documents/public_profiles/$(request.auth.uid)).data.verificationStatus == 'verified';
     }
     function isJurusan(val) {
-      return val is string && val in [
-        'Akuntansi',
-        'Administrasi Perkantoran / OTKP',
-        'Pemasaran / BDP',
-        'RPL / PPLG',
-        'TKJ / TJKT',
-        'Multimedia / DKV',
-        'Lainnya'
-      ];
+      return val is string && val.size() >= 2 && val.size() <= 60;
     }
     function isCategory(val) {
       return val is string && val in [
@@ -53,6 +45,7 @@ service cloud.firestore {
         'Fashion & Batik',
         'Jasa & Servis',
         'Elektronik & Gadget',
+        'Produk Digital',
         'Rumah Tangga',
         'Preloved'
       ];
@@ -61,7 +54,21 @@ service cloud.firestore {
       return val is string && val in ['Baru', 'Pre-Order', 'Bekas Layak', 'Jasa'];
     }
     function isPaymentMethod(val) {
-      return val is string && val in ['COD / Bayar di Tempat', 'Bayar Setelah Sampai', 'COD + Transfer'];
+      return val is string && val in [
+        'COD / Bayar di Tempat',
+        'Bayar Setelah Sampai',
+        'COD + Transfer',
+        'Transfer'
+      ];
+    }
+    function isShippingMethod(val) {
+      return val is string && val in ['Jasa Pengiriman', 'Via Email', 'COD'];
+    }
+    function isValidShippingMethods(arr) {
+      return arr is list &&
+        arr.size() >= 1 &&
+        arr.size() <= 3 &&
+        arr.hasOnly(['Jasa Pengiriman', 'Via Email', 'COD']);
     }
     function isTopic(val) {
       return val is string && val in [
@@ -91,11 +98,12 @@ service cloud.firestore {
           'bio', 'cityArea', 'photoURL', 'verificationStatus', 'role', 'joinedAt', 'updatedAt'
         ]) &&
         data.keys().hasOnly([
-          'uid', 'displayName', 'angkatan', 'jurusan', 'businessName',
+          'uid', 'displayName', 'nickname', 'angkatan', 'jurusan', 'businessName',
           'bio', 'cityArea', 'photoURL', 'verificationStatus', 'role', 'joinedAt', 'updatedAt'
         ]) &&
         isValidId(data.uid) &&
         data.displayName is string && data.displayName.size() >= 2 && data.displayName.size() <= 80 &&
+        (!('nickname' in data) || (data.nickname is string && data.nickname.size() <= 40)) &&
         data.angkatan is number && data.angkatan >= 1960 && data.angkatan <= 2030 &&
         isJurusan(data.jurusan) &&
         data.businessName is string && data.businessName.size() <= 80 &&
@@ -114,11 +122,12 @@ service cloud.firestore {
           'proofNote', 'verificationStatus', 'adminNote', 'createdAt', 'updatedAt'
         ]) &&
         data.keys().hasOnly([
-          'uid', 'fullName', 'email', 'whatsapp', 'angkatan', 'jurusan',
+          'uid', 'fullName', 'nickname', 'email', 'whatsapp', 'angkatan', 'jurusan',
           'proofNote', 'verificationStatus', 'adminNote', 'createdAt', 'updatedAt'
         ]) &&
         isValidId(data.uid) &&
         data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 100 &&
+        (!('nickname' in data) || (data.nickname is string && data.nickname.size() <= 40)) &&
         data.email is string && data.email.size() >= 5 && data.email.size() <= 120 &&
         data.whatsapp is string && data.whatsapp.size() >= 8 && data.whatsapp.size() <= 20 && data.whatsapp.matches('^[0-9]+$') &&
         data.angkatan is number && data.angkatan >= 1960 && data.angkatan <= 2030 &&
@@ -144,7 +153,7 @@ service cloud.firestore {
         data.keys().hasOnly([
           'sellerUid', 'sellerName', 'sellerAngkatan', 'sellerJurusan', 'title',
           'description', 'price', 'category', 'condition', 'paymentMethod',
-          'codArea', 'contactWa', 'photos', 'isCollage', 'status',
+          'shippingMethods', 'codArea', 'contactWa', 'photos', 'isCollage', 'status',
           'ordersCount', 'likesCount', 'createdAt', 'updatedAt'
         ]) &&
         isValidId(data.sellerUid) &&
@@ -157,6 +166,7 @@ service cloud.firestore {
         isCategory(data.category) &&
         isListingCondition(data.condition) &&
         isPaymentMethod(data.paymentMethod) &&
+        (!('shippingMethods' in data) || isValidShippingMethods(data.shippingMethods)) &&
         data.codArea is string && data.codArea.size() >= 3 && data.codArea.size() <= 100 &&
         data.contactWa is string && data.contactWa.size() <= 20 && (data.contactWa.size() == 0 || data.contactWa.matches('^[0-9]+$')) &&
         data.photos is list && data.photos.size() >= 1 && data.photos.size() <= 3 &&
@@ -190,8 +200,8 @@ service cloud.firestore {
         ]) &&
         data.keys().hasOnly([
           'listingId', 'listingTitle', 'listingPrice', 'sellerUid', 'sellerName',
-          'buyerUid', 'buyerName', 'buyerWa', 'quantity', 'meetingPoint', 'note',
-          'status', 'createdAt', 'updatedAt'
+          'buyerUid', 'buyerName', 'buyerWa', 'quantity', 'shippingMethod',
+          'meetingPoint', 'note', 'status', 'createdAt', 'updatedAt'
         ]) &&
         isValidId(data.listingId) &&
         data.listingTitle is string && data.listingTitle.size() >= 2 && data.listingTitle.size() <= 90 &&
@@ -202,6 +212,7 @@ service cloud.firestore {
         data.buyerName is string && data.buyerName.size() >= 2 && data.buyerName.size() <= 80 &&
         data.buyerWa is string && data.buyerWa.size() >= 8 && data.buyerWa.size() <= 20 && data.buyerWa.matches('^[0-9]+$') &&
         data.quantity is number && data.quantity >= 1 && data.quantity <= 999 &&
+        (!('shippingMethod' in data) || isShippingMethod(data.shippingMethod)) &&
         data.meetingPoint is string && data.meetingPoint.size() >= 3 && data.meetingPoint.size() <= 160 &&
         data.note is string && data.note.size() <= 300 &&
         data.status in ['diajukan', 'diproses', 'selesai', 'batal'] &&
@@ -288,7 +299,7 @@ service cloud.firestore {
         incoming().joinedAt == existing().joinedAt &&
         incoming().updatedAt == request.time && (
           (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['verificationStatus', 'role', 'updatedAt'])) ||
-          (isOwner(uid) && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'angkatan', 'jurusan', 'businessName', 'bio', 'cityArea', 'photoURL', 'updatedAt']))
+          (isOwner(uid) && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'nickname', 'angkatan', 'jurusan', 'businessName', 'bio', 'cityArea', 'photoURL', 'updatedAt']))
         );
       allow delete: if isAdmin() && isValidId(uid);
     }
@@ -315,7 +326,7 @@ service cloud.firestore {
         incoming().createdAt == existing().createdAt &&
         incoming().updatedAt == request.time && (
           (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['verificationStatus', 'adminNote', 'updatedAt'])) ||
-          (isOwner(uid) && existing().verificationStatus != 'verified' && incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'whatsapp', 'angkatan', 'jurusan', 'proofNote', 'updatedAt']))
+          (isOwner(uid) && existing().verificationStatus != 'verified' && incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'nickname', 'whatsapp', 'angkatan', 'jurusan', 'proofNote', 'updatedAt']))
         );
       allow delete: if isAdmin() && isValidId(uid);
     }
@@ -346,7 +357,7 @@ service cloud.firestore {
             incoming().status in ['active', 'sold'] &&
             incoming().diff(existing()).affectedKeys().hasOnly([
               'title', 'description', 'price', 'category', 'condition',
-              'paymentMethod', 'codArea', 'contactWa', 'photos', 'isCollage',
+              'paymentMethod', 'shippingMethods', 'codArea', 'contactWa', 'photos', 'isCollage',
               'status', 'updatedAt'
             ]))
         );

@@ -35,11 +35,17 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
   const [fullName, setFullName] = useState(
     existingPrivate?.fullName || existingProfile?.displayName || user.displayName || '',
   );
+  const [nickname, setNickname] = useState(
+    existingPrivate?.nickname || existingProfile?.nickname || '',
+  );
   const [angkatan, setAngkatan] = useState(
     String(existingProfile?.angkatan || existingPrivate?.angkatan || 2010),
   );
-  const [jurusan, setJurusan] = useState<JurusanOption>(
-    existingProfile?.jurusan || existingPrivate?.jurusan || 'Akuntansi',
+  const initialJurusan = existingProfile?.jurusan || existingPrivate?.jurusan || 'Akuntansi';
+  const isInitialPreset = JURUSAN_OPTIONS.includes(initialJurusan as JurusanOption) && initialJurusan !== 'Lainnya';
+  const [jurusan, setJurusan] = useState<string>(isInitialPreset ? initialJurusan : 'Lainnya');
+  const [customJurusan, setCustomJurusan] = useState<string>(
+    isInitialPreset ? '' : initialJurusan === 'Lainnya' ? '' : initialJurusan,
   );
   const [whatsapp, setWhatsapp] = useState(existingPrivate?.whatsapp || '');
   const [businessName, setBusinessName] = useState(existingProfile?.businessName || '');
@@ -75,18 +81,27 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
       return;
     }
 
+    const resolvedJurusan = jurusan === 'Lainnya' ? customJurusan.trim() : jurusan;
+    if (resolvedJurusan.length < 2 || resolvedJurusan.length > 60) {
+      setErrorMsg('Tuliskan nama jurusan Anda (2–60 karakter).');
+      return;
+    }
+
     setSaving(true);
     try {
       const batch = writeBatch(db);
       const pubRef = doc(db, 'public_profiles', user.uid);
       const privRef = doc(db, 'members_private', user.uid);
 
+      const trimmedNickname = nickname.trim().slice(0, 40);
+
       if (!isEditing) {
         batch.set(pubRef, {
           uid: user.uid,
           displayName: name.slice(0, 80),
+          nickname: trimmedNickname,
           angkatan: year,
-          jurusan,
+          jurusan: resolvedJurusan.slice(0, 60),
           businessName: businessName.trim().slice(0, 80),
           bio: bio.trim().slice(0, 240),
           cityArea: cityArea.trim().slice(0, 80) || 'Bogor',
@@ -100,10 +115,11 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
         batch.set(privRef, {
           uid: user.uid,
           fullName: name.slice(0, 100),
+          nickname: trimmedNickname,
           email: (user.email || '').slice(0, 120),
           whatsapp: waClean,
           angkatan: year,
-          jurusan,
+          jurusan: resolvedJurusan.slice(0, 60),
           proofNote: proof.slice(0, 300),
           verificationStatus: 'pending',
           adminNote: '',
@@ -113,8 +129,9 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
       } else {
         batch.update(pubRef, {
           displayName: name.slice(0, 80),
+          nickname: trimmedNickname,
           angkatan: year,
-          jurusan,
+          jurusan: resolvedJurusan.slice(0, 60),
           businessName: businessName.trim().slice(0, 80),
           bio: bio.trim().slice(0, 240),
           cityArea: cityArea.trim().slice(0, 80) || 'Bogor',
@@ -125,9 +142,10 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
         if (existingPrivate && existingPrivate.verificationStatus !== 'verified' && waClean.length >= 8 && proof.length >= 5) {
           batch.update(privRef, {
             fullName: name.slice(0, 100),
+            nickname: trimmedNickname,
             whatsapp: waClean,
             angkatan: year,
-            jurusan,
+            jurusan: resolvedJurusan.slice(0, 60),
             proofNote: proof.slice(0, 300),
             updatedAt: serverTimestamp(),
           });
@@ -151,25 +169,25 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/55 backdrop-blur-sm p-0 sm:p-4"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/72 backdrop-blur-sm p-0 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-label="Formulir pendaftaran anggota alumni"
     >
-      <div className="w-full sm:max-w-xl max-h-[92vh] bg-white rounded-t-3xl sm:rounded-2xl overflow-hidden flex flex-col border border-[#E2E7E4]">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-[#E2E7E4] shrink-0">
+      <div className="w-full sm:max-w-xl max-h-[92vh] bg-[#122D22] rounded-t-3xl sm:rounded-2xl overflow-hidden flex flex-col border border-[#244F3C]">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-[#244F3C] shrink-0">
           <div>
-            <h2 className="font-display text-lg font-bold text-[#111816]">
+            <h2 className="font-display text-lg font-bold text-[#F6F2E7]">
               {isEditing ? 'Perbarui Profil Alumni' : 'Formulir Pendaftaran Alumni'}
             </h2>
-            <p className="text-xs text-[#56635E]">
+            <p className="text-xs text-[#B7C8BF]">
               Khusus alumnus SMEA–SMKN 1 Bogor · Verifikasi manual oleh Admin.
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg text-[#56635E] hover:bg-[#EFF2F0]"
+            className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg text-[#B7C8BF] hover:bg-[#18392B]"
             aria-label="Tutup formulir"
           >
             <X className="w-5 h-5" />
@@ -178,11 +196,11 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
 
         <form onSubmit={handleSubmit} className="overflow-y-auto flex-1 p-5 sm:p-6 space-y-4">
           {errorMsg && (
-            <div className="p-3 rounded-xl bg-[#FDECEC] text-[#8F1D1D] text-xs">{errorMsg}</div>
+            <div className="p-3 rounded-xl bg-[#351919] text-[#F9B4B4] border border-[#8F3A3A]/50 text-xs">{errorMsg}</div>
           )}
 
           {!isEditing && (
-            <div className="flex items-start gap-2.5 p-3.5 rounded-xl bg-[#EAF3EF] text-[#0F5A41] text-xs leading-relaxed">
+            <div className="flex items-start gap-2.5 p-3.5 rounded-xl bg-[#18392B] text-[#F2D88A] border border-[#D4AF37]/30 text-xs leading-relaxed">
               <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5" />
               <span>
                 Email dan nomor WhatsApp pendaftaran Anda disimpan terpisah dan hanya bisa dilihat oleh Admin LAPUS untuk keperluan verifikasi keaslian alumni.
@@ -190,22 +208,37 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
             </div>
           )}
 
-          <div>
-            <label className="block text-sm font-medium text-[#111816] mb-1">Nama Lengkap</label>
-            <input
-              type="text"
-              required
-              maxLength={100}
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-              placeholder="Sesuai nama dikenal saat sekolah"
-              className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#E2E7E4] text-sm focus:outline-none focus:border-[#0F5A41]"
-            />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label className="block text-sm font-medium text-[#F6F2E7] mb-1">Nama Lengkap</label>
+              <input
+                type="text"
+                required
+                maxLength={100}
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                placeholder="Sesuai nama dikenal saat sekolah"
+                className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#0B1F17] border border-[#244F3C] text-[#F6F2E7] placeholder:text-[#7E9A8C] text-sm focus:outline-none focus:border-[#D4AF37]"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-[#F6F2E7] mb-1">
+                Nama Panggilan <span className="text-xs text-[#B7C8BF] font-normal">(opsional)</span>
+              </label>
+              <input
+                type="text"
+                maxLength={40}
+                value={nickname}
+                onChange={(e) => setNickname(e.target.value)}
+                placeholder="Contoh: Budi / Teh Rina / Kang Hendra"
+                className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#0B1F17] border border-[#244F3C] text-[#F6F2E7] placeholder:text-[#7E9A8C] text-sm focus:outline-none focus:border-[#D4AF37]"
+              />
+            </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
-              <label className="block text-sm font-medium text-[#111816] mb-1">Tahun Lulus / Angkatan</label>
+              <label className="block text-sm font-medium text-[#F6F2E7] mb-1">Tahun Lulus / Angkatan</label>
               <input
                 type="number"
                 required
@@ -213,29 +246,47 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
                 max={2030}
                 value={angkatan}
                 onChange={(e) => setAngkatan(e.target.value)}
-                className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#E2E7E4] text-sm tabular-nums focus:outline-none focus:border-[#0F5A41]"
+                className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#0B1F17] border border-[#244F3C] text-[#F6F2E7] placeholder:text-[#7E9A8C] text-sm tabular-nums focus:outline-none focus:border-[#D4AF37]"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-[#111816] mb-1">Jurusan</label>
+              <label className="block text-sm font-medium text-[#F6F2E7] mb-1">Jurusan</label>
               <select
                 value={jurusan}
-                onChange={(e) => setJurusan(e.target.value as JurusanOption)}
-                className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#E2E7E4] text-sm bg-white focus:outline-none focus:border-[#0F5A41]"
+                onChange={(e) => setJurusan(e.target.value)}
+                className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#0B1F17] border border-[#244F3C] text-[#F6F2E7] text-sm focus:outline-none focus:border-[#D4AF37]"
               >
                 {JURUSAN_OPTIONS.map((j) => (
                   <option key={j} value={j}>
-                    {j}
+                    {j === 'Lainnya' ? 'Lainnya (Ketik Manual)' : j}
                   </option>
                 ))}
               </select>
             </div>
           </div>
 
+          {jurusan === 'Lainnya' && (
+            <div>
+              <label className="block text-sm font-medium text-[#F6F2E7] mb-1">
+                Ketik Nama Jurusan <span className="text-[#E2C158]">*</span>
+              </label>
+              <input
+                type="text"
+                required
+                minLength={2}
+                maxLength={60}
+                value={customJurusan}
+                onChange={(e) => setCustomJurusan(e.target.value)}
+                placeholder="Contoh: Sekretaris / Tata Usaha / Perdagangan / Bisnis Daring"
+                className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#0B1F17] border border-[#244F3C] text-[#F6F2E7] placeholder:text-[#7E9A8C] text-sm focus:outline-none focus:border-[#D4AF37]"
+              />
+            </div>
+          )}
+
           {(!isEditing || existingPrivate?.verificationStatus !== 'verified') && (
             <>
               <div>
-                <label className="block text-sm font-medium text-[#111816] mb-1">
+                <label className="block text-sm font-medium text-[#F6F2E7] mb-1">
                   Nomor WhatsApp Aktif (Privat)
                 </label>
                 <input
@@ -244,12 +295,12 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
                   value={whatsapp}
                   onChange={(e) => setWhatsapp(e.target.value)}
                   placeholder="0812xxxxxxxx"
-                  className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#E2E7E4] text-sm tabular-nums focus:outline-none focus:border-[#0F5A41]"
+                  className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#0B1F17] border border-[#244F3C] text-[#F6F2E7] placeholder:text-[#7E9A8C] text-sm tabular-nums focus:outline-none focus:border-[#D4AF37]"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-[#111816] mb-1">
+                <label className="block text-sm font-medium text-[#F6F2E7] mb-1">
                   Bukti / Catatan Verifikasi Alumni
                 </label>
                 <textarea
@@ -260,7 +311,7 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
                   value={proofNote}
                   onChange={(e) => setProofNote(e.target.value)}
                   placeholder="Contoh: Wali kelas Bu Sri, teman seangkatan Agus, atau sudah gabung grup WA LAPUS."
-                  className="w-full p-3.5 rounded-xl border border-[#E2E7E4] text-sm focus:outline-none focus:border-[#0F5A41]"
+                  className="w-full p-3.5 rounded-xl bg-[#0B1F17] border border-[#244F3C] text-[#F6F2E7] placeholder:text-[#7E9A8C] text-sm focus:outline-none focus:border-[#D4AF37]"
                 />
               </div>
             </>
@@ -268,7 +319,7 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
-              <label className="block text-sm font-medium text-[#111816] mb-1">
+              <label className="block text-sm font-medium text-[#F6F2E7] mb-1">
                 Nama Usaha / Profesi (opsional)
               </label>
               <input
@@ -277,24 +328,24 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
                 value={businessName}
                 onChange={(e) => setBusinessName(e.target.value)}
                 placeholder="Contoh: Dapur Lapis Bogor"
-                className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#E2E7E4] text-sm focus:outline-none focus:border-[#0F5A41]"
+                className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#0B1F17] border border-[#244F3C] text-[#F6F2E7] placeholder:text-[#7E9A8C] text-sm focus:outline-none focus:border-[#D4AF37]"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-[#111816] mb-1">Wilayah / Domisili</label>
+              <label className="block text-sm font-medium text-[#F6F2E7] mb-1">Wilayah / Domisili</label>
               <input
                 type="text"
                 maxLength={80}
                 value={cityArea}
                 onChange={(e) => setCityArea(e.target.value)}
                 placeholder="Bogor Utara / Cibinong"
-                className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#E2E7E4] text-sm focus:outline-none focus:border-[#0F5A41]"
+                className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#0B1F17] border border-[#244F3C] text-[#F6F2E7] placeholder:text-[#7E9A8C] text-sm focus:outline-none focus:border-[#D4AF37]"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-[#111816] mb-1">
+            <label className="block text-sm font-medium text-[#F6F2E7] mb-1">
               Tentang Singkat (opsional)
             </label>
             <textarea
@@ -303,7 +354,7 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
               value={bio}
               onChange={(e) => setBio(e.target.value)}
               placeholder="Ceritakan singkat usaha atau sapa rekan alumni lainnya."
-              className="w-full p-3.5 rounded-xl border border-[#E2E7E4] text-sm focus:outline-none focus:border-[#0F5A41]"
+              className="w-full p-3.5 rounded-xl bg-[#0B1F17] border border-[#244F3C] text-[#F6F2E7] placeholder:text-[#7E9A8C] text-sm focus:outline-none focus:border-[#D4AF37]"
             />
           </div>
 
@@ -311,14 +362,14 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="min-h-[44px] px-5 rounded-xl border border-[#E2E7E4] text-sm font-medium text-[#56635E] hover:bg-[#EFF2F0]"
+              className="min-h-[44px] px-5 rounded-xl bg-transparent border border-[#244F3C] text-sm font-medium text-[#B7C8BF] hover:bg-[#18392B]"
             >
               Batal
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="min-h-[44px] px-6 rounded-xl bg-[#0F5A41] text-white text-sm font-medium hover:bg-[#0A4330] disabled:opacity-50"
+              className="min-h-[44px] px-6 rounded-xl bg-[#D4AF37] text-[#0B1F17] font-semibold text-sm font-medium hover:bg-[#E2C158] disabled:opacity-50"
             >
               {saving ? 'Mengirim...' : isEditing ? 'Simpan Profil' : 'Kirim Pendaftaran'}
             </button>
