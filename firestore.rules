@@ -319,6 +319,46 @@ service cloud.firestore {
         data.createdAt is timestamp;
     }
 
+    function isStatusTheme(val) {
+      return val is string && val in ['forest', 'gold', 'blue', 'berry', 'teal', 'slate'];
+    }
+
+    function isValidStatusImage(val) {
+      return val is string &&
+        val.size() <= 90000 &&
+        (val.size() == 0 ||
+          val.matches('^https://.*') ||
+          val.matches('^data:image/(jpeg|webp|png);base64,.*'));
+    }
+
+    function isValidAlumniStatus(data) {
+      return data.keys().hasAll([
+          'authorUid', 'authorName', 'authorAngkatan', 'authorJurusan',
+          'type', 'caption', 'imageUrl', 'bgTheme', 'status',
+          'likesCount', 'createdAt', 'updatedAt', 'expiresAt'
+        ]) &&
+        data.keys().hasOnly([
+          'authorUid', 'authorName', 'authorAngkatan', 'authorJurusan',
+          'type', 'caption', 'imageUrl', 'bgTheme', 'status',
+          'likesCount', 'createdAt', 'updatedAt', 'expiresAt'
+        ]) &&
+        isValidId(data.authorUid) &&
+        data.authorName is string && data.authorName.size() >= 2 && data.authorName.size() <= 80 &&
+        data.authorAngkatan is number && data.authorAngkatan >= 1960 && data.authorAngkatan <= 2030 &&
+        data.authorJurusan is string && data.authorJurusan.size() >= 2 && data.authorJurusan.size() <= 60 &&
+        data.type in ['text', 'image'] &&
+        data.caption is string && data.caption.size() <= 400 &&
+        isValidStatusImage(data.imageUrl) &&
+        ((data.type == 'text' && data.caption.size() >= 1 && data.imageUrl.size() == 0) ||
+          (data.type == 'image' && data.imageUrl.size() >= 5)) &&
+        isStatusTheme(data.bgTheme) &&
+        data.status in ['active', 'removed'] &&
+        data.likesCount is number && data.likesCount >= 0 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp &&
+        data.expiresAt is timestamp;
+    }
+
     // 1. Settings (Public read for WA admin contact; Admin write)
     match /settings/{settingId} {
       allow get: if isValidId(settingId) && settingId == 'app';
@@ -576,6 +616,56 @@ service cloud.firestore {
           incoming().createdAt == request.time &&
           exists(/databases/$(database)/documents/community_posts/$(postId));
         allow delete: if isSignedIn() && isValidId(postId) && isValidId(userId) && request.auth.uid == userId;
+      }
+    }
+
+    // 8. Alumni Statuses (24-hour text or image updates like FB/WA Status)
+    match /alumni_statuses/{statusId} {
+      allow get: if isValidId(statusId) && (existing().status == 'active' || isOwner(existing().authorUid) || isAdmin());
+      allow list: if resource.data.status == 'active' || isAdmin();
+      allow create: if isVerifiedEmail() &&
+        isValidId(statusId) &&
+        isValidAlumniStatus(incoming()) &&
+        incoming().authorUid == request.auth.uid &&
+        incoming().status == 'active' &&
+        incoming().likesCount == 0 &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        incoming().expiresAt > request.time &&
+        incoming().expiresAt <= request.time + duration.value(25, 'h') &&
+        (isVerifiedAlumni() || isAdmin());
+      allow update: if isVerifiedEmail() &&
+        isValidId(statusId) &&
+        isValidAlumniStatus(incoming()) &&
+        incoming().authorUid == existing().authorUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().expiresAt == existing().expiresAt &&
+        incoming().updatedAt == request.time && (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])) ||
+          (incoming().diff(existing()).affectedKeys().hasOnly(['likesCount', 'updatedAt']) &&
+            incoming().likesCount == existing().likesCount + 1 &&
+            existsAfter(/databases/$(database)/documents/alumni_statuses/$(statusId)/likes/$(request.auth.uid)) &&
+            !exists(/databases/$(database)/documents/alumni_statuses/$(statusId)/likes/$(request.auth.uid))) ||
+          (incoming().diff(existing()).affectedKeys().hasOnly(['likesCount', 'updatedAt']) &&
+            incoming().likesCount == existing().likesCount - 1 &&
+            incoming().likesCount >= 0 &&
+            exists(/databases/$(database)/documents/alumni_statuses/$(statusId)/likes/$(request.auth.uid)) &&
+            !existsAfter(/databases/$(database)/documents/alumni_statuses/$(statusId)/likes/$(request.auth.uid)))
+        );
+      allow delete: if isValidId(statusId) && (isOwner(existing().authorUid) || isAdmin());
+
+      match /likes/{userId} {
+        allow get: if isSignedIn() && isValidId(statusId) && isValidId(userId) && (request.auth.uid == userId || isAdmin());
+        allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+        allow create: if isVerifiedEmail() &&
+          isValidId(statusId) &&
+          isValidId(userId) &&
+          request.auth.uid == userId &&
+          isValidPostLike(incoming()) &&
+          incoming().userId == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          exists(/databases/$(database)/documents/alumni_statuses/$(statusId));
+        allow delete: if isSignedIn() && isValidId(statusId) && isValidId(userId) && request.auth.uid == userId;
       }
     }
   }

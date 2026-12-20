@@ -194,6 +194,37 @@
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["userId", "createdAt"]
+    },
+    "AlumniStatus": {
+      "title": "AlumniStatus",
+      "description": "Ephemeral 24-hour status update (text or image with caption), similar to WhatsApp Status or Facebook Stories.",
+      "type": "object",
+      "properties": {
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "authorAngkatan": { "type": "number" },
+        "authorJurusan": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "type": { "type": "string", "enum": ["text", "image"] },
+        "caption": { "type": "string", "maxLength": 400 },
+        "imageUrl": { "type": "string", "maxLength": 90000 },
+        "bgTheme": { "type": "string", "enum": ["forest", "gold", "blue", "berry", "teal", "slate"] },
+        "status": { "type": "string", "enum": ["active", "removed"] },
+        "likesCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "expiresAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorUid", "authorName", "authorAngkatan", "authorJurusan", "type", "caption", "imageUrl", "bgTheme", "status", "likesCount", "createdAt", "updatedAt", "expiresAt"]
+    },
+    "StatusLike": {
+      "title": "StatusLike",
+      "description": "Single-user reaction/like record on an alumni status update.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "createdAt"]
     }
   },
   "firestore": {
@@ -236,6 +267,14 @@
     "/community_posts/{postId}/likes/{userId}": {
       "schema": { "$ref": "#/entities/PostLike" },
       "description": "Like records for community posts."
+    },
+    "/alumni_statuses/{statusId}": {
+      "schema": { "$ref": "#/entities/AlumniStatus" },
+      "description": "24-hour text or image status updates shared by verified alumni."
+    },
+    "/alumni_statuses/{statusId}/likes/{userId}": {
+      "schema": { "$ref": "#/entities/StatusLike" },
+      "description": "Single-user like records on alumni status updates."
     }
   }
 }

@@ -33,6 +33,7 @@ import { ListingDetailModal } from './components/ListingDetailModal';
 import { MyOrdersDrawer } from './components/MyOrdersDrawer';
 import { OfflineIndicator, PWAInstallButton } from './components/PWAControls';
 import { RegistrationModal } from './components/RegistrationModal';
+import { StatusStoriesBar } from './components/StatusStoriesBar';
 import {
   auth,
   consumeRedirectSignIn,
@@ -48,6 +49,7 @@ import {
   CATEGORY_OPTIONS,
   DEFAULT_SETTINGS,
   GENERATED_IMAGES,
+  type AlumniStatus,
   type AppSettings,
   type CommunityPost,
   type Listing,
@@ -73,6 +75,7 @@ export default function App() {
   const [loadingPosts, setLoadingPosts] = useState(true);
   const [directory, setDirectory] = useState<PublicProfile[]>([]);
   const [loadingDirectory, setLoadingDirectory] = useState(true);
+  const [statuses, setStatuses] = useState<AlumniStatus[]>([]);
 
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<'Semua' | ListingCategory>('Semua');
@@ -179,6 +182,24 @@ export default function App() {
     }
   }, []);
 
+  // 5b. Load active alumni statuses (24-hour FB/WA-style stories)
+  const loadStatuses = useCallback(async () => {
+    try {
+      const q = query(
+        collection(db, 'alumni_statuses'),
+        where('status', '==', 'active'),
+        orderBy('createdAt', 'desc'),
+        limit(40),
+      );
+      const snap = await getDocs(q);
+      setStatuses(
+        snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<AlumniStatus, 'id'>) })),
+      );
+    } catch (err) {
+      console.error('Error loading statuses:', err);
+    }
+  }, []);
+
   // 6. Load authenticated user profile & admin status
   const loadUserProfile = useCallback(async (currentUser: User | null) => {
     if (!currentUser) {
@@ -222,7 +243,8 @@ export default function App() {
     loadSettings();
     loadPosts();
     loadDirectory();
-  }, [loadSettings, loadPosts, loadDirectory]);
+    loadStatuses();
+  }, [loadSettings, loadPosts, loadDirectory, loadStatuses]);
 
   useEffect(() => {
     consumeRedirectSignIn()
@@ -286,9 +308,10 @@ export default function App() {
       loadListings(isAdmin),
       loadPosts(),
       loadDirectory(),
+      loadStatuses(),
       loadUserProfile(user),
     ]);
-  }, [loadSettings, loadListings, loadPosts, loadDirectory, loadUserProfile, isAdmin, user]);
+  }, [loadSettings, loadListings, loadPosts, loadDirectory, loadStatuses, loadUserProfile, isAdmin, user]);
 
   const visibleListings = useMemo(() => {
     const q = searchTerm.trim().toLowerCase();
@@ -487,7 +510,21 @@ export default function App() {
             </div>
 
             {/* Light Catalog Section */}
-            <section id="katalog-lapak" className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
+            <section id="katalog-lapak" className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-7">
+              {/* Alumni Status Stories Bar (like FB / WA Status) */}
+              <StatusStoriesBar
+                statuses={statuses}
+                directory={directory}
+                userUid={user?.uid || null}
+                profile={profile}
+                isAdmin={isAdmin}
+                onRefresh={loadStatuses}
+                onRequestLogin={handleSignIn}
+                onRequestRegister={() => setShowRegisterModal(true)}
+                onNotify={notify}
+              />
+
+              <div>
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
                   <h2 className="font-display text-2xl font-bold text-[#10291F] tracking-tight">
@@ -591,6 +628,7 @@ export default function App() {
                   ))}
                 </div>
               )}
+              </div>
             </section>
           </>
         )}
@@ -598,13 +636,17 @@ export default function App() {
         {activeTab === 'interaksi' && (
           <CommunityHub
             posts={posts}
+            statuses={statuses}
+            directory={directory}
             loading={loadingPosts}
             userUid={user?.uid || null}
             profile={profile}
             isAdmin={isAdmin}
             onRefresh={loadPosts}
+            onRefreshStatuses={loadStatuses}
             onRequestLogin={handleSignIn}
             onRequestRegister={() => setShowRegisterModal(true)}
+            onNotify={notify}
           />
         )}
 

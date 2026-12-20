@@ -178,3 +178,33 @@ export async function compressProfilePhoto(file: File): Promise<string> {
   }
   return fallback;
 }
+
+export async function compressStatusImage(file: File): Promise<string> {
+  if (!file.type.startsWith('image/')) {
+    throw new Error('Pilih file gambar (JPG, PNG, atau WebP).');
+  }
+  if (file.size > 8 * 1024 * 1024) {
+    throw new Error('Ukuran file maksimal 8 MB.');
+  }
+  const img = await loadImage(file);
+  const maxW = 720;
+  const maxH = 960;
+  let width = img.naturalWidth;
+  let height = img.naturalHeight;
+
+  if (width > maxW || height > maxH) {
+    const ratio = Math.min(maxW / width, maxH / height);
+    width = Math.round(width * ratio);
+    height = Math.round(height * ratio);
+  }
+
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Browser tidak mendukung kompresi gambar.');
+  ctx.fillStyle = '#07150F';
+  ctx.fillRect(0, 0, width, height);
+  ctx.drawImage(img, 0, 0, width, height);
+  return encodeCompact(canvas);
+}

@@ -22,32 +22,42 @@ import {
 import { formatRelativeTime } from '../lib/format';
 import {
   TOPIC_OPTIONS,
+  type AlumniStatus,
   type CommunityPost,
   type CommunityTopic,
   type PostComment,
   type PublicProfile,
 } from '../types/lapus';
+import { StatusStoriesBar } from './StatusStoriesBar';
 
 interface CommunityHubProps {
   posts: CommunityPost[];
+  statuses: AlumniStatus[];
+  directory: PublicProfile[];
   loading: boolean;
   userUid: string | null;
   profile: PublicProfile | null;
   isAdmin: boolean;
   onRefresh: () => void;
+  onRefreshStatuses: () => void;
   onRequestLogin: () => void;
   onRequestRegister: () => void;
+  onNotify?: (msg: string) => void;
 }
 
 export const CommunityHub: React.FC<CommunityHubProps> = ({
   posts,
+  statuses,
+  directory,
   loading,
   userUid,
   profile,
   isAdmin,
   onRefresh,
+  onRefreshStatuses,
   onRequestLogin,
   onRequestRegister,
+  onNotify,
 }) => {
   const [topicFilter, setTopicFilter] = useState<'Semua' | CommunityTopic>('Semua');
   const [showComposer, setShowComposer] = useState(false);
@@ -288,6 +298,21 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({
       {errorMsg && (
         <div className="mt-4 p-3 rounded-xl bg-[#FEF2F2] text-[#991B1B] border border-[#FECACA] text-xs">{errorMsg}</div>
       )}
+
+      {/* Status Update Strip (WA/FB-style) */}
+      <div className="mt-5">
+        <StatusStoriesBar
+          statuses={statuses}
+          directory={directory}
+          userUid={userUid}
+          profile={profile}
+          isAdmin={isAdmin}
+          onRefresh={onRefreshStatuses}
+          onRequestLogin={onRequestLogin}
+          onRequestRegister={onRequestRegister}
+          onNotify={onNotify}
+        />
+      </div>
 
       {/* Interactive Topic Filter Tabs */}
       <div className="mt-5 flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">

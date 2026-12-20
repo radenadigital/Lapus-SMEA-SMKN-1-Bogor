@@ -246,6 +246,70 @@ export interface PostComment {
   createdAt?: Timestamp;
 }
 
+export type StatusType = 'text' | 'image';
+export type StatusBgTheme = 'forest' | 'gold' | 'blue' | 'berry' | 'teal' | 'slate';
+
+export const STATUS_THEME_OPTIONS: Array<{
+  id: StatusBgTheme;
+  label: string;
+  className: string;
+  swatch: string;
+}> = [
+  {
+    id: 'forest',
+    label: 'Hijau LAPUS',
+    className: 'bg-gradient-to-br from-[#0B1F17] via-[#0F3D2B] to-[#1A5A40] text-[#F6F2E7]',
+    swatch: '#0F3D2B',
+  },
+  {
+    id: 'blue',
+    label: 'Biru Laut',
+    className: 'bg-gradient-to-br from-[#0F2A56] via-[#1D4ED8] to-[#2563EB] text-white',
+    swatch: '#1D4ED8',
+  },
+  {
+    id: 'gold',
+    label: 'Emas Hangat',
+    className: 'bg-gradient-to-br from-[#5C4309] via-[#8C6B14] to-[#B58E22] text-white',
+    swatch: '#8C6B14',
+  },
+  {
+    id: 'teal',
+    label: 'Tosca',
+    className: 'bg-gradient-to-br from-[#083344] via-[#0F766E] to-[#14B8A6] text-white',
+    swatch: '#0F766E',
+  },
+  {
+    id: 'berry',
+    label: 'Maroon',
+    className: 'bg-gradient-to-br from-[#450A0A] via-[#991B1B] to-[#B91C1C] text-white',
+    swatch: '#991B1B',
+  },
+  {
+    id: 'slate',
+    label: 'Abu Elegan',
+    className: 'bg-gradient-to-br from-[#0F172A] via-[#334155] to-[#475569] text-white',
+    swatch: '#334155',
+  },
+];
+
+export interface AlumniStatus {
+  id: string;
+  authorUid: string;
+  authorName: string;
+  authorAngkatan: number;
+  authorJurusan: string;
+  type: StatusType;
+  caption: string;
+  imageUrl: string;
+  bgTheme: StatusBgTheme;
+  status: 'active' | 'removed';
+  likesCount: number;
+  createdAt?: Timestamp;
+  updatedAt?: Timestamp;
+  expiresAt?: Timestamp;
+}
+
 export const GENERATED_IMAGES = {
   hero: '/src/assets/images/hero_lapus_bogor_1797744541293.jpg',
   lapis: '/src/assets/images/product_lapis_bogor_1797744540167.jpg',
