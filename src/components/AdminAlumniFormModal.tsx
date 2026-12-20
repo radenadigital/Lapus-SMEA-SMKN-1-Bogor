@@ -54,6 +54,7 @@ export const AdminAlumniFormModal: React.FC<AdminAlumniFormModalProps> = ({
     isPreset ? '' : initialJurusan === 'Lainnya' ? '' : initialJurusan,
   );
   const [businessName, setBusinessName] = useState('');
+  const [website, setWebsite] = useState('');
   const [cityArea, setCityArea] = useState('Kota Bogor');
   const [bio, setBio] = useState('');
   const [photoURL, setPhotoURL] = useState('');
@@ -79,6 +80,7 @@ export const AdminAlumniFormModal: React.FC<AdminAlumniFormModalProps> = ({
           const pub = snap.data() as PublicProfile;
           setHasPublicProfile(true);
           setBusinessName(pub.businessName || '');
+          setWebsite(pub.website || '');
           setCityArea(pub.cityArea || 'Kota Bogor');
           setBio(pub.bio || '');
           setPhotoURL(pub.photoURL || '');
@@ -180,6 +182,7 @@ export const AdminAlumniFormModal: React.FC<AdminAlumniFormModalProps> = ({
           angkatan: year,
           jurusan: resolvedJurusan.slice(0, 60),
           businessName: businessName.trim().slice(0, 80),
+          website: website.trim().slice(0, 150),
           bio: bio.trim().slice(0, 240),
           cityArea: cityArea.trim().slice(0, 80) || 'Bogor',
           photoURL: safePhotoURL,
@@ -209,6 +212,7 @@ export const AdminAlumniFormModal: React.FC<AdminAlumniFormModalProps> = ({
             angkatan: year,
             jurusan: resolvedJurusan.slice(0, 60),
             businessName: businessName.trim().slice(0, 80),
+            website: website.trim().slice(0, 150),
             bio: bio.trim().slice(0, 240),
             cityArea: cityArea.trim().slice(0, 80) || 'Bogor',
             photoURL: safePhotoURL,
@@ -223,6 +227,7 @@ export const AdminAlumniFormModal: React.FC<AdminAlumniFormModalProps> = ({
             angkatan: year,
             jurusan: resolvedJurusan.slice(0, 60),
             businessName: businessName.trim().slice(0, 80),
+            website: website.trim().slice(0, 150),
             bio: bio.trim().slice(0, 240),
             cityArea: cityArea.trim().slice(0, 80) || 'Bogor',
             photoURL: safePhotoURL,
@@ -472,6 +477,20 @@ export const AdminAlumniFormModal: React.FC<AdminAlumniFormModalProps> = ({
                     className="w-full min-h-[42px] px-3.5 rounded-xl bg-white border border-[#CBD5CF] text-[#10291F] text-sm focus:outline-none focus:border-[#0F3D2B]"
                   />
                 </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-[#10291F] mb-1">
+                  Website <span className="text-[#53685E] font-normal">(opsional)</span>
+                </label>
+                <input
+                  type="text"
+                  maxLength={150}
+                  value={website}
+                  onChange={(e) => setWebsite(e.target.value)}
+                  placeholder="Contoh: tokoku.com atau https://namausaha.id"
+                  className="w-full min-h-[42px] px-3.5 rounded-xl bg-white border border-[#CBD5CF] text-[#10291F] text-sm focus:outline-none focus:border-[#0F3D2B]"
+                />
               </div>
 
               <div>

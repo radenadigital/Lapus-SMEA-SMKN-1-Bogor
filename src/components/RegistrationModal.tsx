@@ -58,6 +58,7 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
   );
   const [whatsapp, setWhatsapp] = useState(existingPrivate?.whatsapp || '');
   const [businessName, setBusinessName] = useState(existingProfile?.businessName || '');
+  const [website, setWebsite] = useState(existingProfile?.website || '');
   const [cityArea, setCityArea] = useState(existingProfile?.cityArea || 'Kota Bogor');
   const [bio, setBio] = useState(existingProfile?.bio || '');
   const [proofNote, setProofNote] = useState(existingPrivate?.proofNote || '');
@@ -134,6 +135,7 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
           angkatan: year,
           jurusan: resolvedJurusan.slice(0, 60),
           businessName: businessName.trim().slice(0, 80),
+          website: website.trim().slice(0, 150),
           bio: bio.trim().slice(0, 240),
           cityArea: cityArea.trim().slice(0, 80) || 'Bogor',
           photoURL: safePhotoURL,
@@ -165,6 +167,7 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
           angkatan: year,
           jurusan: resolvedJurusan.slice(0, 60),
           businessName: businessName.trim().slice(0, 80),
+          website: website.trim().slice(0, 150),
           bio: bio.trim().slice(0, 240),
           cityArea: cityArea.trim().slice(0, 80) || 'Bogor',
           photoURL: safePhotoURL,
@@ -446,6 +449,20 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
                 className="w-full min-h-[44px] px-3.5 rounded-xl bg-white border border-[#CBD5CF] text-[#10291F] placeholder:text-[#72847B] text-sm focus:outline-none focus:border-[#0F3D2B]"
               />
             </div>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-[#10291F] mb-1">
+              Website <span className="text-xs text-[#53685E] font-normal">(opsional)</span>
+            </label>
+            <input
+              type="text"
+              maxLength={150}
+              value={website}
+              onChange={(e) => setWebsite(e.target.value)}
+              placeholder="Contoh: tokoku.com atau https://namausaha.id"
+              className="w-full min-h-[44px] px-3.5 rounded-xl bg-white border border-[#CBD5CF] text-[#10291F] placeholder:text-[#72847B] text-sm focus:outline-none focus:border-[#0F3D2B]"
+            />
           </div>
 
           <div>

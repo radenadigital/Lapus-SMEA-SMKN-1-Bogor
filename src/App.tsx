@@ -35,6 +35,7 @@ import { OfflineIndicator, PWAInstallButton } from './components/PWAControls';
 import { RegistrationModal } from './components/RegistrationModal';
 import {
   auth,
+  consumeRedirectSignIn,
   db,
   getFriendlyErrorMessage,
   signInWithGoogle,
@@ -224,6 +225,14 @@ export default function App() {
   }, [loadSettings, loadPosts, loadDirectory]);
 
   useEffect(() => {
+    consumeRedirectSignIn()
+      .then((res) => {
+        if (res?.user) notify('Berhasil masuk dengan akun Google.');
+      })
+      .catch((err) => {
+        notify(getFriendlyErrorMessage(err));
+      });
+
     const unsub = onAuthStateChanged(auth, async (currentUser) => {
       setUser(currentUser);
       const adminFlag = await loadUserProfile(currentUser);
@@ -235,8 +244,10 @@ export default function App() {
 
   const handleSignIn = async () => {
     try {
-      await signInWithGoogle();
-      notify('Berhasil masuk dengan akun Google.');
+      const res = await signInWithGoogle();
+      if (res) {
+        notify('Berhasil masuk dengan akun Google.');
+      }
     } catch (err) {
       notify(getFriendlyErrorMessage(err));
     }

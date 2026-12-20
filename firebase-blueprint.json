@@ -40,6 +40,7 @@
         "angkatan": { "type": "number" },
         "jurusan": { "type": "string", "minLength": 2, "maxLength": 60 },
         "businessName": { "type": "string", "maxLength": 80 },
+        "website": { "type": "string", "maxLength": 150 },
         "bio": { "type": "string", "maxLength": 240 },
         "cityArea": { "type": "string", "maxLength": 80 },
         "photoURL": { "type": "string", "maxLength": 26000 },

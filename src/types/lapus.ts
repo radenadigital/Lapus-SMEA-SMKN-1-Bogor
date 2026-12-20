@@ -112,6 +112,7 @@ export interface PublicProfile {
   angkatan: number;
   jurusan: string;
   businessName: string;
+  website?: string;
   bio: string;
   cityArea: string;
   photoURL: string;

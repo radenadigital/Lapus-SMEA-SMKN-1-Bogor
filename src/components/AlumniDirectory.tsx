@@ -1,7 +1,15 @@
 import React, { useMemo, useState } from 'react';
-import { BadgeCheck, MapPin, Search, UserPlus } from 'lucide-react';
+import { BadgeCheck, Globe, MapPin, Search, UserPlus } from 'lucide-react';
 import { getInitials } from '../lib/format';
 import { JURUSAN_OPTIONS, type PublicProfile } from '../types/lapus';
+
+function toSafeWebsiteHref(raw?: string): string | null {
+  const val = (raw || '').trim();
+  if (!val) return null;
+  if (/^https?:\/\/\S+$/i.test(val)) return val;
+  if (/^[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)+(\/.*)?$/.test(val)) return `https://${val}`;
+  return null;
+}
 
 interface AlumniDirectoryProps {
   profiles: PublicProfile[];
@@ -150,9 +158,30 @@ export const AlumniDirectory: React.FC<AlumniDirectoryProps> = ({
                 </p>
               )}
 
-              <div className="mt-auto pt-3 flex items-center gap-1.5 text-xs text-[#53685E]">
-                <MapPin className="w-3.5 h-3.5 text-[#8C6B14] shrink-0" />
-                <span className="truncate">{member.cityArea || 'Bogor'}</span>
+              <div className="mt-auto pt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#53685E]">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <MapPin className="w-3.5 h-3.5 text-[#8C6B14] shrink-0" />
+                  <span className="truncate">{member.cityArea || 'Bogor'}</span>
+                </div>
+                {member.website && (() => {
+                  const href = toSafeWebsiteHref(member.website);
+                  return href ? (
+                    <a
+                      href={href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-[#0F3D2B] font-medium hover:underline truncate max-w-[160px]"
+                    >
+                      <Globe className="w-3.5 h-3.5 shrink-0" />
+                      <span className="truncate">{member.website.replace(/^https?:\/\//i, '')}</span>
+                    </a>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 text-[#53685E] truncate max-w-[160px]">
+                      <Globe className="w-3.5 h-3.5 shrink-0" />
+                      <span className="truncate">{member.website}</span>
+                    </span>
+                  );
+                })()}
               </div>
             </article>
           ))}

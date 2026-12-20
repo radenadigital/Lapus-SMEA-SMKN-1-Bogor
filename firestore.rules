@@ -117,7 +117,7 @@ service cloud.firestore {
         ]) &&
         data.keys().hasOnly([
           'uid', 'displayName', 'nickname', 'angkatan', 'jurusan', 'businessName',
-          'bio', 'cityArea', 'photoURL', 'verificationStatus', 'role', 'joinedAt', 'updatedAt'
+          'website', 'bio', 'cityArea', 'photoURL', 'verificationStatus', 'role', 'joinedAt', 'updatedAt'
         ]) &&
         isValidId(data.uid) &&
         data.displayName is string && data.displayName.size() >= 2 && data.displayName.size() <= 80 &&
@@ -125,6 +125,7 @@ service cloud.firestore {
         data.angkatan is number && data.angkatan >= 1960 && data.angkatan <= 2030 &&
         isJurusan(data.jurusan) &&
         data.businessName is string && data.businessName.size() <= 80 &&
+        (!('website' in data) || (data.website is string && data.website.size() <= 150)) &&
         data.bio is string && data.bio.size() <= 240 &&
         data.cityArea is string && data.cityArea.size() <= 80 &&
         isValidProfilePhoto(data.photoURL) &&
@@ -350,9 +351,9 @@ service cloud.firestore {
         incoming().uid == existing().uid &&
         incoming().joinedAt == existing().joinedAt &&
         incoming().updatedAt == request.time && (
-          (isSuperAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'nickname', 'angkatan', 'jurusan', 'businessName', 'bio', 'cityArea', 'photoURL', 'verificationStatus', 'role', 'updatedAt'])) ||
-          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'nickname', 'angkatan', 'jurusan', 'businessName', 'bio', 'cityArea', 'photoURL', 'verificationStatus', 'updatedAt'])) ||
-          (isOwner(uid) && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'nickname', 'angkatan', 'jurusan', 'businessName', 'bio', 'cityArea', 'photoURL', 'updatedAt']))
+          (isSuperAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'nickname', 'angkatan', 'jurusan', 'businessName', 'website', 'bio', 'cityArea', 'photoURL', 'verificationStatus', 'role', 'updatedAt'])) ||
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'nickname', 'angkatan', 'jurusan', 'businessName', 'website', 'bio', 'cityArea', 'photoURL', 'verificationStatus', 'updatedAt'])) ||
+          (isOwner(uid) && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'nickname', 'angkatan', 'jurusan', 'businessName', 'website', 'bio', 'cityArea', 'photoURL', 'updatedAt']))
         );
       allow delete: if isAdmin() && isValidId(uid);
     }

@@ -1,8 +1,10 @@
 import { initializeApp } from 'firebase/app';
 import {
   getAuth,
+  getRedirectResult,
   GoogleAuthProvider,
   signInWithPopup,
+  signInWithRedirect,
   signOut as firebaseSignOut,
 } from 'firebase/auth';
 import { doc, getDocFromServer, getFirestore } from 'firebase/firestore';
@@ -78,7 +80,21 @@ export async function testConnection(): Promise<void> {
 }
 
 export async function signInWithGoogle() {
-  return signInWithPopup(auth, googleProvider);
+  try {
+    return await signInWithPopup(auth, googleProvider);
+  } catch (err) {
+    const code = (err as { code?: string })?.code || '';
+    const isTopWindow = typeof window !== 'undefined' && window.self === window.top;
+    if (isTopWindow && (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment')) {
+      await signInWithRedirect(auth, googleProvider);
+      return null;
+    }
+    throw err;
+  }
+}
+
+export async function consumeRedirectSignIn() {
+  return getRedirectResult(auth);
 }
 
 export async function signOutUser() {
@@ -86,12 +102,30 @@ export async function signOutUser() {
 }
 
 export function getFriendlyErrorMessage(err: unknown): string {
+  const code = (err as { code?: string })?.code || '';
   const raw = err instanceof Error ? err.message : String(err);
+
+  if (code === 'auth/unauthorized-domain' || raw.includes('unauthorized-domain')) {
+    const host = typeof window !== 'undefined' ? window.location.hostname : 'domain ini';
+    return `Domain "${host}" belum diizinkan di Firebase Authentication. Tambahkan ke menu Authorized domains di Firebase Console.`;
+  }
+  if (code === 'auth/popup-blocked' || raw.includes('popup-blocked')) {
+    return 'Popup login diblokir oleh browser. Izinkan popup lalu coba lagi.';
+  }
+  if (code === 'auth/popup-closed-by-user' || raw.includes('popup-closed-by-user')) {
+    return 'Login dibatalkan sebelum selesai.';
+  }
+  if (code === 'auth/cancelled-popup-request' || raw.includes('cancelled-popup-request')) {
+    return 'Permintaan login sebelumnya dibatalkan. Silakan coba klik sekali lagi.';
+  }
+  if (code === 'auth/operation-not-allowed' || raw.includes('operation-not-allowed')) {
+    return 'Metode login Google belum diaktifkan di Firebase Console.';
+  }
+  if (code === 'auth/invalid-api-key' || raw.includes('API_KEY_HTTP_REFERRER_BLOCKED')) {
+    return 'API key Firebase dibatasi untuk domain ini. Periksa HTTP referrers di Google Cloud Console.';
+  }
   if (raw.includes('Quota exceeded')) {
     return 'Kuota harian database tercapai. Silakan coba kembali besok setelah reset.';
-  }
-  if (raw.includes('popup-closed-by-user')) {
-    return 'Login dibatalkan sebelum selesai.';
   }
   if (raw.includes('network-request-failed') || raw.includes('offline')) {
     return 'Koneksi internet terputus. Periksa jaringan Anda lalu coba lagi.';
