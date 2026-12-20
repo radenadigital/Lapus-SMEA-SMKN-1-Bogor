@@ -73,8 +73,20 @@ export const TOPIC_OPTIONS: CommunityTopic[] = [
 
 export type VerificationStatus = 'pending' | 'verified' | 'rejected';
 export type UserRole = 'member' | 'admin';
+export type OperatorRoleLabel = 'Admin' | 'Pengurus' | 'Operator';
+export const OPERATOR_ROLE_OPTIONS: OperatorRoleLabel[] = ['Pengurus', 'Operator', 'Admin'];
 export type ListingStatus = 'active' | 'sold' | 'removed';
 export type InquiryStatus = 'diajukan' | 'diproses' | 'selesai' | 'batal';
+
+export interface AdminOperator {
+  uid: string;
+  fullName: string;
+  email: string;
+  roleLabel: OperatorRoleLabel;
+  note: string;
+  addedBy: string;
+  createdAt?: Timestamp;
+}
 
 export interface AppSettings {
   groupName: string;

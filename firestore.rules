@@ -25,9 +25,12 @@ service cloud.firestore {
     function isOwner(uid) {
       return isSignedIn() && request.auth.uid == uid;
     }
+    function isSuperAdmin() {
+      return isVerifiedEmail() && request.auth.token.email == 'rocky.sastradjumena@gmail.com';
+    }
     function isAdmin() {
-      return isVerifiedEmail() && (
-        request.auth.token.email == 'rocky.sastradjumena@gmail.com' ||
+      return isSuperAdmin() || (
+        isVerifiedEmail() &&
         exists(/databases/$(database)/documents/admins/$(request.auth.uid))
       );
     }
@@ -296,10 +299,36 @@ service cloud.firestore {
         incoming().updatedAt == request.time;
     }
 
-    // 2. Admin Markers (Read own or admin; Console-managed only)
+    function isValidAdminMarker(data) {
+      return data.keys().hasAll(['uid', 'fullName', 'email', 'roleLabel', 'note', 'addedBy', 'createdAt']) &&
+        data.keys().hasOnly(['uid', 'fullName', 'email', 'roleLabel', 'note', 'addedBy', 'createdAt']) &&
+        isValidId(data.uid) &&
+        data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 100 &&
+        isValidEmail(data.email) &&
+        data.roleLabel in ['Admin', 'Pengurus', 'Operator'] &&
+        data.note is string && data.note.size() <= 120 &&
+        isValidId(data.addedBy) &&
+        data.createdAt is timestamp;
+    }
+
+    // 2. Admin Markers (Read own or super admin; managed exclusively by Admin Utama)
     match /admins/{uid} {
-      allow get: if isValidId(uid) && (isOwner(uid) || isAdmin());
-      allow write: if false;
+      allow get: if isValidId(uid) && (isOwner(uid) || isSuperAdmin());
+      allow list: if isSuperAdmin();
+      allow create: if isSuperAdmin() &&
+        isValidId(uid) &&
+        isValidAdminMarker(incoming()) &&
+        incoming().uid == uid &&
+        incoming().addedBy == request.auth.uid &&
+        incoming().createdAt == request.time;
+      allow update: if isSuperAdmin() &&
+        isValidId(uid) &&
+        isValidAdminMarker(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().addedBy == existing().addedBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'email', 'roleLabel', 'note']);
+      allow delete: if isSuperAdmin() && isValidId(uid) && uid != request.auth.uid;
     }
 
     // 3. Public Profiles (Zero PII)
@@ -321,7 +350,8 @@ service cloud.firestore {
         incoming().uid == existing().uid &&
         incoming().joinedAt == existing().joinedAt &&
         incoming().updatedAt == request.time && (
-          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'nickname', 'angkatan', 'jurusan', 'businessName', 'bio', 'cityArea', 'photoURL', 'verificationStatus', 'role', 'updatedAt'])) ||
+          (isSuperAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'nickname', 'angkatan', 'jurusan', 'businessName', 'bio', 'cityArea', 'photoURL', 'verificationStatus', 'role', 'updatedAt'])) ||
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'nickname', 'angkatan', 'jurusan', 'businessName', 'bio', 'cityArea', 'photoURL', 'verificationStatus', 'updatedAt'])) ||
           (isOwner(uid) && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'nickname', 'angkatan', 'jurusan', 'businessName', 'bio', 'cityArea', 'photoURL', 'updatedAt']))
         );
       allow delete: if isAdmin() && isValidId(uid);

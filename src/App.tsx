@@ -1005,6 +1005,7 @@ export default function App() {
       {showAdminPanel && isAdmin && user && (
         <AdminPanel
           adminUid={user.uid}
+          isSuperAdmin={Boolean(user.emailVerified) && user.email === BOOTSTRAP_ADMIN_EMAIL}
           settings={settings}
           listings={listings}
           onClose={() => setShowAdminPanel(false)}

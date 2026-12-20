@@ -44,9 +44,11 @@ import {
   type VerificationStatus,
 } from '../types/lapus';
 import { AdminAlumniFormModal } from './AdminAlumniFormModal';
+import { AdminOperatorsTab } from './AdminOperatorsTab';
 
 interface AdminPanelProps {
   adminUid: string;
+  isSuperAdmin: boolean;
   settings: AppSettings;
   listings: Listing[];
   onClose: () => void;
@@ -57,6 +59,7 @@ interface AdminPanelProps {
 
 export const AdminPanel: React.FC<AdminPanelProps> = ({
   adminUid,
+  isSuperAdmin,
   settings,
   listings,
   onClose,
@@ -64,7 +67,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   onCreateListing,
   onEditListing,
 }) => {
-  const [tab, setTab] = useState<'verifikasi' | 'lapak' | 'pengaturan'>('verifikasi');
+  const [tab, setTab] = useState<'verifikasi' | 'lapak' | 'pengurus' | 'pengaturan'>('verifikasi');
   const [members, setMembers] = useState<MemberPrivate[]>([]);
   const [loadingMembers, setLoadingMembers] = useState(true);
   const [noteDraft, setNoteDraft] = useState<Record<string, string>>({});
@@ -409,6 +412,19 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             >
               Lapak ({listings.length})
             </button>
+            {isSuperAdmin && (
+              <button
+                type="button"
+                onClick={() => setTab('pengurus')}
+                className={`flex-1 sm:flex-initial min-h-[38px] px-4 rounded-lg text-xs font-medium whitespace-nowrap ${
+                  tab === 'pengurus'
+                    ? 'bg-white text-[#0F3D2B] font-semibold shadow-sm'
+                    : 'text-[#53685E]'
+                }`}
+              >
+                Pengurus
+              </button>
+            )}
             <button
               type="button"
               onClick={() => setTab('pengaturan')}
@@ -936,6 +952,22 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 </div>
               </div>
             </div>
+          )}
+
+          {tab === 'pengurus' && isSuperAdmin && (
+            <AdminOperatorsTab
+              superAdminUid={adminUid}
+              members={members}
+              onNotice={(msg) => {
+                setErrorMsg(null);
+                setNotice(msg);
+              }}
+              onError={(msg) => {
+                setNotice(null);
+                setErrorMsg(msg);
+              }}
+              onDataUpdated={onDataUpdated}
+            />
           )}
         </div>
       </div>
