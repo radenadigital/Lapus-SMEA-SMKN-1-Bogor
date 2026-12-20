@@ -729,7 +729,12 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                             {item.title}
                           </p>
                           <p className="text-xs text-[#8C6B14] font-semibold tabular-nums">
-                            {formatRupiah(item.price)} ·{' '}
+                            {formatRupiah(item.price)}
+                            {item.unit ? ` / ${item.unit}` : ''}
+                            {item.variants && item.variants.length > 0
+                              ? ` (${item.variants.length} varian)`
+                              : ''}{' '}
+                            ·{' '}
                             <span className="text-[#53685E] font-normal">{item.category}</span>
                           </p>
                           <p className="text-[11px] text-[#53685E] truncate">

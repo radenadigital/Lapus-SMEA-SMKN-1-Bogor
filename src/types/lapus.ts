@@ -56,6 +56,30 @@ export const PAYMENT_OPTIONS: PaymentMethod[] = [
 export type ShippingMethod = 'Jasa Pengiriman' | 'Via Email' | 'COD';
 export const SHIPPING_OPTIONS: ShippingMethod[] = ['Jasa Pengiriman', 'Via Email', 'COD'];
 
+export const UNIT_OPTIONS = [
+  'pcs',
+  'kg',
+  'gram',
+  'box',
+  'pack',
+  'porsi',
+  'loyang',
+  'botol',
+  'liter',
+  'lusin',
+  'set',
+  'meter',
+  'jam',
+  'paket',
+  'lainnya',
+] as const;
+
+export interface ListingVariant {
+  name: string;
+  unit: string;
+  price: number;
+}
+
 export type CommunityTopic =
   | 'Dicari / WTB'
   | 'Info Reuni & Kabar'
@@ -147,6 +171,8 @@ export interface Listing {
   title: string;
   description: string;
   price: number;
+  unit?: string;
+  variants?: ListingVariant[];
   category: ListingCategory;
   condition: ListingCondition;
   paymentMethod: PaymentMethod;
@@ -184,6 +210,8 @@ export interface CodInquiry {
   buyerName: string;
   buyerWa: string;
   quantity: number;
+  selectedVariant?: string;
+  selectedUnit?: string;
   shippingMethod?: ShippingMethod;
   meetingPoint: string;
   note: string;

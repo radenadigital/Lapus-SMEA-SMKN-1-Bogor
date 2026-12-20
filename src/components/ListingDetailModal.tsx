@@ -84,6 +84,15 @@ export const ListingDetailModal: React.FC<ListingDetailModalProps> = ({
       ? listing.shippingMethods
       : ['COD'];
 
+  const variants = listing.variants && listing.variants.length > 0 ? listing.variants : [];
+  const [selectedVariantIdx, setSelectedVariantIdx] = useState(0);
+  const activeVariant = variants[selectedVariantIdx] || null;
+  const activePrice = activeVariant ? activeVariant.price : listing.price;
+  const activeUnit = activeVariant ? activeVariant.unit : listing.unit || '';
+  const activeVariantLabel = activeVariant
+    ? `${activeVariant.name} (${activeVariant.unit})`
+    : '';
+
   const [showCodForm, setShowCodForm] = useState(false);
   const [qty, setQty] = useState(1);
   const [buyerWa, setBuyerWa] = useState(privateProfile?.whatsapp || '');
@@ -235,13 +244,15 @@ export const ListingDetailModal: React.FC<ListingDetailModalProps> = ({
       await addDoc(collection(db, 'cod_inquiries'), {
         listingId: listing.id,
         listingTitle: listing.title.slice(0, 90),
-        listingPrice: listing.price,
+        listingPrice: activePrice,
         sellerUid: listing.sellerUid,
         sellerName: listing.sellerName.slice(0, 80),
         buyerUid: userUid,
         buyerName: profile.displayName.slice(0, 80),
         buyerWa: waClean,
         quantity: Math.max(1, Math.min(999, Math.round(qty))),
+        ...(activeVariant ? { selectedVariant: activeVariant.name.slice(0, 50) } : {}),
+        ...(activeUnit ? { selectedUnit: activeUnit.slice(0, 24) } : {}),
         shippingMethod: selectedShipping,
         meetingPoint: meetingPoint.trim().slice(0, 160),
         note: orderNote.trim().slice(0, 300),
@@ -302,10 +313,11 @@ export const ListingDetailModal: React.FC<ListingDetailModalProps> = ({
   };
 
   const shippingSummary = availableShipping.join(', ');
+  const priceText = `${formatRupiah(activePrice)}${activeUnit ? ` / ${activeUnit}` : ''}`;
   const targetWa = listing.contactWa || settings.adminWhatsapp;
   const waGreeting = listing.contactWa
-    ? `Halo Kak ${listing.sellerName} (Angk. ${listing.sellerAngkatan}), saya tertarik dengan "${listing.title}" (${formatRupiah(listing.price)}) di LAPUS SMKN 1 Bogor. Pembayaran: ${listing.paymentMethod}, Pengiriman: ${shippingSummary}. Apakah masih tersedia?`
-    : `Halo ${settings.adminName}, saya ingin dibantu hubungkan ke penjual "${listing.title}" atas nama Kak ${listing.sellerName} (Angk. ${listing.sellerAngkatan}) di LAPUS SMKN 1 Bogor.`;
+    ? `Halo Kak ${listing.sellerName} (Angk. ${listing.sellerAngkatan}), saya tertarik dengan "${listing.title}"${activeVariantLabel ? ` varian ${activeVariantLabel}` : ''} (${priceText}) di LAPUS SMKN 1 Bogor. Pembayaran: ${listing.paymentMethod}, Pengiriman: ${shippingSummary}. Apakah masih tersedia?`
+    : `Halo ${settings.adminName}, saya ingin dibantu hubungkan ke penjual "${listing.title}"${activeVariantLabel ? ` varian ${activeVariantLabel}` : ''} (${priceText}) atas nama Kak ${listing.sellerName} (Angk. ${listing.sellerAngkatan}) di LAPUS SMKN 1 Bogor.`;
 
   return (
     <div
@@ -408,8 +420,44 @@ export const ListingDetailModal: React.FC<ListingDetailModalProps> = ({
               </h2>
 
               <p className="mt-2 font-mono text-2xl font-semibold text-[#8C6B14] tabular-nums">
-                {formatRupiah(listing.price)}
+                {formatRupiah(activePrice)}
+                {activeUnit && (
+                  <span className="text-sm font-sans font-medium text-[#53685E]">
+                    {' '}
+                    / {activeUnit}
+                  </span>
+                )}
               </p>
+
+              {variants.length > 0 && (
+                <div className="mt-3">
+                  <p className="text-xs font-medium text-[#53685E] mb-1.5">
+                    Pilih Variant / Jenis:
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {variants.map((v, idx) => {
+                      const active = idx === selectedVariantIdx;
+                      return (
+                        <button
+                          key={`${v.name}-${idx}`}
+                          type="button"
+                          onClick={() => setSelectedVariantIdx(idx)}
+                          className={`min-h-[36px] px-3 py-1 rounded-xl border text-xs transition-colors ${
+                            active
+                              ? 'bg-[#EEF5F1] border-[#0F3D2B] text-[#0F3D2B] font-semibold'
+                              : 'bg-white border-[#CBD5CF] text-[#4F6359] hover:border-[#0F3D2B]/50'
+                          }`}
+                        >
+                          <span>{v.name}</span>
+                          <span className="ml-1.5 text-[11px] opacity-80">
+                            ({v.unit})
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
 
               <div className="mt-4 py-3.5 border-y border-[#E6ECE8] space-y-2 text-sm">
                 <div className="flex items-center gap-2 text-[#10291F]">
@@ -527,7 +575,7 @@ export const ListingDetailModal: React.FC<ListingDetailModalProps> = ({
                           onOpenAdminWa({
                             topic: 'Tanya Produk / Bantuan COD',
                             productTitle: listing.title,
-                            message: `Saya tertarik dengan "${listing.title}" (${formatRupiah(listing.price)}) oleh Kak ${listing.sellerName} (Angk. ${listing.sellerAngkatan}). Mohon bantu hubungkan untuk transaksi ${listing.paymentMethod}, pengiriman ${shippingSummary} (${listing.codArea}).`,
+                            message: `Saya tertarik dengan "${listing.title}"${activeVariantLabel ? ` varian ${activeVariantLabel}` : ''} (${priceText}) oleh Kak ${listing.sellerName} (Angk. ${listing.sellerAngkatan}). Mohon bantu hubungkan untuk transaksi ${listing.paymentMethod}, pengiriman ${shippingSummary} (${listing.codArea}).`,
                           });
                         }}
                         className="w-full min-h-[44px] rounded-xl border border-[#0F3D2B]/35 bg-white text-[#0F3D2B] text-sm font-semibold hover:bg-[#EEF5F1] transition-colors inline-flex items-center justify-center gap-2"
@@ -552,7 +600,12 @@ export const ListingDetailModal: React.FC<ListingDetailModalProps> = ({
 
               {showCodForm && (
                 <form onSubmit={handleSubmitCod} className="mt-4 pt-4 border-t border-[#E6ECE8] space-y-3">
-                  <p className="text-xs font-semibold text-[#10291F]">Formulir Pengajuan Pesanan</p>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-xs font-semibold text-[#10291F]">Formulir Pengajuan Pesanan</p>
+                    <p className="text-xs font-mono font-semibold text-[#8C6B14] tabular-nums">
+                      Total: {formatRupiah(activePrice * Math.max(1, Math.round(qty || 1)))}
+                    </p>
+                  </div>
                   {availableShipping.length > 1 && (
                     <div>
                       <label className="block text-xs text-[#53685E] mb-1">Metode Pengiriman</label>
@@ -576,7 +629,9 @@ export const ListingDetailModal: React.FC<ListingDetailModalProps> = ({
                   )}
                   <div className="grid grid-cols-3 gap-2.5">
                     <div>
-                      <label className="block text-xs text-[#53685E] mb-1">Jumlah</label>
+                      <label className="block text-xs text-[#53685E] mb-1">
+                        Jumlah{activeUnit ? ` (${activeUnit})` : ''}
+                      </label>
                       <input
                         type="number"
                         min={1}

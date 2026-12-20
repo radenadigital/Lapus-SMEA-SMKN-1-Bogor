@@ -63,9 +63,25 @@ export const ListingCard: React.FC<ListingCardProps> = ({ listing, onSelect }) =
           {listing.title}
         </h3>
 
-        <p className="mt-2 font-mono text-[15px] font-semibold text-[#8C6B14] tabular-nums">
-          {formatRupiah(listing.price)}
-        </p>
+        <div className="mt-2 flex flex-wrap items-baseline justify-between gap-1">
+          <p className="font-mono text-[15px] font-semibold text-[#8C6B14] tabular-nums">
+            {(() => {
+              const variants = listing.variants || [];
+              if (variants.length > 0) {
+                const prices = variants.map((v) => v.price);
+                const minV = variants.reduce((m, v) => (v.price < m.price ? v : m), variants[0]);
+                const hasSpread = Math.min(...prices) !== Math.max(...prices);
+                return `${hasSpread ? 'Mulai ' : ''}${formatRupiah(minV.price)} / ${minV.unit}`;
+              }
+              return `${formatRupiah(listing.price)}${listing.unit ? ` / ${listing.unit}` : ''}`;
+            })()}
+          </p>
+          {listing.variants && listing.variants.length > 0 && (
+            <span className="text-[11px] font-medium text-[#0F3D2B]">
+              {listing.variants.length} varian
+            </span>
+          )}
+        </div>
 
         <div className="mt-auto pt-3 border-t border-[#E6ECE8] flex items-center justify-between gap-2 text-xs text-[#53685E]">
           <span className="truncate">

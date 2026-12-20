@@ -137,7 +137,9 @@ export const MyOrdersDrawer: React.FC<MyOrdersDrawerProps> = ({ userUid, onClose
                       {order.listingTitle}
                     </h3>
                     <p className="text-xs text-[#53685E] tabular-nums">
-                      {order.quantity}x · {formatRupiah(order.listingPrice * order.quantity)} ·{' '}
+                      {order.quantity} {order.selectedUnit || 'x'}
+                      {order.selectedVariant ? ` · Varian: ${order.selectedVariant}` : ''} ·{' '}
+                      {formatRupiah(order.listingPrice * order.quantity)} ·{' '}
                       {formatRelativeTime(order.createdAt)}
                     </p>
                   </div>

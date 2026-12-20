@@ -146,7 +146,9 @@ function addListingsTable(doc: jsPDF, listings: Listing[], startY: number): numb
       idx + 1,
       item.title,
       item.category,
-      formatRupiah(item.price),
+      `${formatRupiah(item.price)}${item.unit ? ` / ${item.unit}` : ''}${
+        item.variants && item.variants.length > 0 ? `\n(${item.variants.length} varian)` : ''
+      }`,
       item.paymentMethod,
       (item.shippingMethods && item.shippingMethods.length > 0 ? item.shippingMethods : ['COD']).join(', '),
       `${item.sellerName} (${item.sellerAngkatan})`,

@@ -169,6 +169,31 @@ service cloud.firestore {
         (val.size() == 0 || val.matches('^https?://.*'));
     }
 
+    function isValidUnit(val) {
+      return val is string && val.size() >= 1 && val.size() <= 24;
+    }
+
+    function isValidVariant(v) {
+      return v is map &&
+        v.keys().hasAll(['name', 'unit', 'price']) &&
+        v.keys().hasOnly(['name', 'unit', 'price']) &&
+        v.name is string && v.name.size() >= 1 && v.name.size() <= 50 &&
+        isValidUnit(v.unit) &&
+        v.price is number && v.price >= 0 && v.price <= 500000000;
+    }
+
+    function isValidVariantsList(arr) {
+      return arr is list && arr.size() <= 8 &&
+        (arr.size() < 1 || isValidVariant(arr[0])) &&
+        (arr.size() < 2 || isValidVariant(arr[1])) &&
+        (arr.size() < 3 || isValidVariant(arr[2])) &&
+        (arr.size() < 4 || isValidVariant(arr[3])) &&
+        (arr.size() < 5 || isValidVariant(arr[4])) &&
+        (arr.size() < 6 || isValidVariant(arr[5])) &&
+        (arr.size() < 7 || isValidVariant(arr[6])) &&
+        (arr.size() < 8 || isValidVariant(arr[7]));
+    }
+
     function isValidListing(data) {
       return data.keys().hasAll([
           'sellerUid', 'sellerName', 'sellerAngkatan', 'sellerJurusan', 'title',
@@ -178,7 +203,7 @@ service cloud.firestore {
         ]) &&
         data.keys().hasOnly([
           'sellerUid', 'sellerName', 'sellerAngkatan', 'sellerJurusan', 'title',
-          'description', 'price', 'category', 'condition', 'paymentMethod',
+          'description', 'price', 'unit', 'variants', 'category', 'condition', 'paymentMethod',
           'shippingMethods', 'codArea', 'contactWa', 'affiliateLink', 'photos', 'isCollage', 'status',
           'ordersCount', 'likesCount', 'createdAt', 'updatedAt'
         ]) &&
@@ -189,6 +214,8 @@ service cloud.firestore {
         data.title is string && data.title.size() >= 4 && data.title.size() <= 90 &&
         data.description is string && data.description.size() >= 10 && data.description.size() <= 1200 &&
         data.price is number && data.price >= 0 && data.price <= 500000000 &&
+        (!('unit' in data) || isValidUnit(data.unit)) &&
+        (!('variants' in data) || isValidVariantsList(data.variants)) &&
         isCategory(data.category) &&
         isListingCondition(data.condition) &&
         isPaymentMethod(data.paymentMethod) &&
@@ -227,8 +254,8 @@ service cloud.firestore {
         ]) &&
         data.keys().hasOnly([
           'listingId', 'listingTitle', 'listingPrice', 'sellerUid', 'sellerName',
-          'buyerUid', 'buyerName', 'buyerWa', 'quantity', 'shippingMethod',
-          'meetingPoint', 'note', 'status', 'createdAt', 'updatedAt'
+          'buyerUid', 'buyerName', 'buyerWa', 'quantity', 'selectedVariant', 'selectedUnit',
+          'shippingMethod', 'meetingPoint', 'note', 'status', 'createdAt', 'updatedAt'
         ]) &&
         isValidId(data.listingId) &&
         data.listingTitle is string && data.listingTitle.size() >= 2 && data.listingTitle.size() <= 90 &&
@@ -239,6 +266,8 @@ service cloud.firestore {
         data.buyerName is string && data.buyerName.size() >= 2 && data.buyerName.size() <= 80 &&
         data.buyerWa is string && data.buyerWa.size() >= 8 && data.buyerWa.size() <= 20 && data.buyerWa.matches('^[0-9]+$') &&
         data.quantity is number && data.quantity >= 1 && data.quantity <= 999 &&
+        (!('selectedVariant' in data) || (data.selectedVariant is string && data.selectedVariant.size() <= 50)) &&
+        (!('selectedUnit' in data) || isValidUnit(data.selectedUnit)) &&
         (!('shippingMethod' in data) || isShippingMethod(data.shippingMethod)) &&
         data.meetingPoint is string && data.meetingPoint.size() >= 3 && data.meetingPoint.size() <= 160 &&
         data.note is string && data.note.size() <= 300 &&
@@ -409,7 +438,7 @@ service cloud.firestore {
         incoming().createdAt == existing().createdAt &&
         incoming().updatedAt == request.time && (
           (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
-            'title', 'description', 'price', 'category', 'condition',
+            'title', 'description', 'price', 'unit', 'variants', 'category', 'condition',
             'paymentMethod', 'shippingMethods', 'codArea', 'contactWa', 'affiliateLink', 'photos', 'isCollage',
             'status', 'updatedAt'
           ])) ||
@@ -417,7 +446,7 @@ service cloud.firestore {
             existing().status != 'removed' &&
             incoming().status in ['active', 'sold'] &&
             incoming().diff(existing()).affectedKeys().hasOnly([
-              'title', 'description', 'price', 'category', 'condition',
+              'title', 'description', 'price', 'unit', 'variants', 'category', 'condition',
               'paymentMethod', 'shippingMethods', 'codArea', 'contactWa', 'affiliateLink', 'photos', 'isCollage',
               'status', 'updatedAt'
             ]))

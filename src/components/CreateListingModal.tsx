@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { addDoc, collection, doc, serverTimestamp, updateDoc } from 'firebase/firestore';
-import { Grid2X2, ImagePlus, Trash2, X } from 'lucide-react';
+import { Grid2X2, ImagePlus, Plus, Trash2, X } from 'lucide-react';
 import {
   db,
   getFriendlyErrorMessage,
@@ -14,13 +14,17 @@ import {
   CONDITION_OPTIONS,
   PAYMENT_OPTIONS,
   SHIPPING_OPTIONS,
+  UNIT_OPTIONS,
   type Listing,
   type ListingCategory,
   type ListingCondition,
+  type ListingVariant,
   type PaymentMethod,
   type PublicProfile,
   type ShippingMethod,
 } from '../types/lapus';
+
+type VariantDraft = { name: string; unit: string; price: string };
 
 interface CreateListingModalProps {
   profile: PublicProfile;
@@ -37,6 +41,19 @@ export const CreateListingModal: React.FC<CreateListingModalProps> = ({
 }) => {
   const [title, setTitle] = useState(editing?.title || '');
   const [price, setPrice] = useState(editing ? String(editing.price) : '');
+  const initialUnit = editing?.unit || 'pcs';
+  const isPresetUnit = UNIT_OPTIONS.includes(initialUnit as (typeof UNIT_OPTIONS)[number]) && initialUnit !== 'lainnya';
+  const [unit, setUnit] = useState<string>(isPresetUnit ? initialUnit : 'lainnya');
+  const [customUnit, setCustomUnit] = useState<string>(
+    isPresetUnit ? '' : initialUnit === 'lainnya' ? '' : initialUnit,
+  );
+  const [variants, setVariants] = useState<VariantDraft[]>(
+    editing?.variants?.map((v) => ({
+      name: v.name,
+      unit: v.unit,
+      price: String(v.price),
+    })) || [],
+  );
   const [category, setCategory] = useState<ListingCategory>(editing?.category || 'Kuliner & Jajanan');
   const [condition, setCondition] = useState<ListingCondition>(editing?.condition || 'Baru');
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>(
@@ -125,6 +142,26 @@ export const CreateListingModal: React.FC<CreateListingModalProps> = ({
     });
   };
 
+  const resolvedUnit = (unit === 'lainnya' ? customUnit.trim() : unit).slice(0, 24) || 'pcs';
+
+  const addVariantRow = () => {
+    if (variants.length >= 8) return;
+    setVariants((prev) => [
+      ...prev,
+      { name: '', unit: resolvedUnit, price: price || '' },
+    ]);
+  };
+
+  const updateVariantRow = (index: number, patch: Partial<VariantDraft>) => {
+    setVariants((prev) =>
+      prev.map((row, idx) => (idx === index ? { ...row, ...patch } : row)),
+    );
+  };
+
+  const removeVariantRow = (index: number) => {
+    setVariants((prev) => prev.filter((_, idx) => idx !== index));
+  };
+
   const isOnlyEmailShipping =
     shippingMethods.length === 1 && shippingMethods[0] === 'Via Email';
 
@@ -135,13 +172,49 @@ export const CreateListingModal: React.FC<CreateListingModalProps> = ({
     const trimmedTitle = title.trim();
     const trimmedDesc = description.trim();
     const trimmedArea = codArea.trim();
-    const numericPrice = Number(price.replace(/\D/g, ''));
     const cleanWa = contactWa.trim() ? normalizeWhatsapp(contactWa) : '';
 
     if (trimmedTitle.length < 4 || trimmedTitle.length > 90) {
       setErrorMsg('Judul produk wajib 4–90 karakter.');
       return;
     }
+
+    const baseUnit = unit === 'lainnya' ? customUnit.trim() : unit;
+    if (baseUnit.length < 1 || baseUnit.length > 24) {
+      setErrorMsg('Isi nama satuan produk (contoh: pcs, kg, box, liter).');
+      return;
+    }
+
+    // Parse & validate optional variant rows
+    const cleanedVariants: ListingVariant[] = [];
+    for (const row of variants) {
+      const vName = row.name.trim();
+      const vUnit = row.unit.trim() || baseUnit;
+      const vPrice = Number(row.price.replace(/\D/g, ''));
+      if (!vName && !row.price.trim()) continue;
+      if (vName.length < 1 || vName.length > 50) {
+        setErrorMsg('Nama varian/jenis wajib diisi (1–50 karakter).');
+        return;
+      }
+      if (vUnit.length < 1 || vUnit.length > 24) {
+        setErrorMsg('Satuan varian tidak valid.');
+        return;
+      }
+      if (row.price.trim() === '' || Number.isNaN(vPrice) || vPrice < 0 || vPrice > 500000000) {
+        setErrorMsg(`Harga untuk varian "${vName}" tidak valid.`);
+        return;
+      }
+      cleanedVariants.push({ name: vName, unit: vUnit, price: vPrice });
+    }
+
+    let numericPrice = Number(price.replace(/\D/g, ''));
+    let primaryUnit = baseUnit.slice(0, 24);
+    if (cleanedVariants.length > 0) {
+      const cheapest = cleanedVariants.reduce((min, v) => (v.price < min.price ? v : min), cleanedVariants[0]);
+      numericPrice = cheapest.price;
+      primaryUnit = cheapest.unit;
+    }
+
     if (Number.isNaN(numericPrice) || numericPrice < 0 || numericPrice > 500000000) {
       setErrorMsg('Harga tidak valid.');
       return;
@@ -187,6 +260,8 @@ export const CreateListingModal: React.FC<CreateListingModalProps> = ({
           title: trimmedTitle,
           description: trimmedDesc,
           price: numericPrice,
+          unit: primaryUnit,
+          variants: cleanedVariants,
           category,
           condition,
           paymentMethod,
@@ -207,6 +282,8 @@ export const CreateListingModal: React.FC<CreateListingModalProps> = ({
           title: trimmedTitle,
           description: trimmedDesc,
           price: numericPrice,
+          unit: primaryUnit,
+          variants: cleanedVariants,
           category,
           condition,
           paymentMethod,
@@ -358,12 +435,14 @@ export const CreateListingModal: React.FC<CreateListingModalProps> = ({
             />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
             <div>
-              <label className="block text-sm font-medium text-[#10291F] mb-1">Harga (Rp)</label>
+              <label className="block text-sm font-medium text-[#10291F] mb-1">
+                Harga (Rp / {resolvedUnit})
+              </label>
               <input
                 type="number"
-                required
+                required={variants.length === 0}
                 min={0}
                 max={500000000}
                 value={price}
@@ -371,6 +450,20 @@ export const CreateListingModal: React.FC<CreateListingModalProps> = ({
                 placeholder="45000"
                 className="w-full min-h-[44px] px-3.5 rounded-xl bg-white border border-[#CBD5CF] text-[#10291F] placeholder:text-[#72847B] text-sm tabular-nums focus:outline-none focus:border-[#0F3D2B]"
               />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-[#10291F] mb-1">Satuan</label>
+              <select
+                value={unit}
+                onChange={(e) => setUnit(e.target.value)}
+                className="w-full min-h-[44px] px-3.5 rounded-xl bg-white border border-[#CBD5CF] text-[#10291F] text-sm focus:outline-none focus:border-[#0F3D2B]"
+              >
+                {UNIT_OPTIONS.map((u) => (
+                  <option key={u} value={u}>
+                    {u === 'lainnya' ? 'Lainnya (Ketik Manual)' : u}
+                  </option>
+                ))}
+              </select>
             </div>
             <div>
               <label className="block text-sm font-medium text-[#10291F] mb-1">Kategori</label>
@@ -386,6 +479,110 @@ export const CreateListingModal: React.FC<CreateListingModalProps> = ({
                 ))}
               </select>
             </div>
+          </div>
+
+          {unit === 'lainnya' && (
+            <div>
+              <label className="block text-sm font-medium text-[#10291F] mb-1">
+                Ketik Satuan Produk <span className="text-[#8C6B14]">*</span>
+              </label>
+              <input
+                type="text"
+                required
+                minLength={1}
+                maxLength={24}
+                value={customUnit}
+                onChange={(e) => setCustomUnit(e.target.value)}
+                placeholder="Contoh: botol 250ml, ikat, karung, lembar"
+                className="w-full min-h-[44px] px-3.5 rounded-xl bg-white border border-[#CBD5CF] text-[#10291F] placeholder:text-[#72847B] text-sm focus:outline-none focus:border-[#0F3D2B]"
+              />
+            </div>
+          )}
+
+          {/* Optional Variant / Jenis with per-variant unit & price */}
+          <div className="rounded-2xl bg-[#F5F7F5] border border-[#DCE3DE] p-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p className="text-sm font-medium text-[#10291F]">
+                  Variant / Jenis <span className="text-xs font-normal text-[#53685E]">(opsional, maks. 8)</span>
+                </p>
+                <p className="text-[11px] text-[#53685E]">
+                  Atur jenis/ukuran berbeda beserta satuan &amp; harganya masing-masing. Harga utama otomatis mengikuti varian termurah.
+                </p>
+              </div>
+              {variants.length < 8 && (
+                <button
+                  type="button"
+                  onClick={addVariantRow}
+                  className="inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-lg bg-white border border-[#0F3D2B]/30 text-xs font-semibold text-[#0F3D2B] hover:bg-[#EEF5F1] whitespace-nowrap"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  Tambah Varian
+                </button>
+              )}
+            </div>
+
+            {variants.length > 0 && (
+              <div className="space-y-2">
+                {variants.map((row, idx) => (
+                  <div
+                    key={idx}
+                    className="grid grid-cols-12 gap-2 items-center bg-white border border-[#DCE3DE] rounded-xl p-2.5"
+                  >
+                    <input
+                      type="text"
+                      maxLength={50}
+                      value={row.name}
+                      onChange={(e) => updateVariantRow(idx, { name: e.target.value })}
+                      placeholder="Contoh: Keju / 1 Kg / XL"
+                      aria-label={`Nama varian ${idx + 1}`}
+                      className="col-span-12 sm:col-span-5 min-h-[38px] px-3 rounded-lg bg-white border border-[#CBD5CF] text-xs text-[#10291F] placeholder:text-[#72847B] focus:outline-none focus:border-[#0F3D2B]"
+                    />
+                    <select
+                      value={
+                        UNIT_OPTIONS.includes(row.unit as (typeof UNIT_OPTIONS)[number])
+                          ? row.unit
+                          : 'lainnya'
+                      }
+                      onChange={(e) =>
+                        updateVariantRow(idx, {
+                          unit: e.target.value === 'lainnya' ? resolvedUnit : e.target.value,
+                        })
+                      }
+                      aria-label={`Satuan varian ${idx + 1}`}
+                      className="col-span-5 sm:col-span-3 min-h-[38px] px-2 rounded-lg bg-white border border-[#CBD5CF] text-xs text-[#10291F] focus:outline-none focus:border-[#0F3D2B]"
+                    >
+                      {UNIT_OPTIONS.filter((u) => u !== 'lainnya').map((u) => (
+                        <option key={u} value={u}>
+                          {u}
+                        </option>
+                      ))}
+                      {!UNIT_OPTIONS.includes(row.unit as (typeof UNIT_OPTIONS)[number]) && row.unit && (
+                        <option value="lainnya">{row.unit}</option>
+                      )}
+                    </select>
+                    <input
+                      type="number"
+                      min={0}
+                      max={500000000}
+                      value={row.price}
+                      onChange={(e) => updateVariantRow(idx, { price: e.target.value })}
+                      placeholder="Harga Rp"
+                      aria-label={`Harga varian ${idx + 1}`}
+                      className="col-span-5 sm:col-span-3 min-h-[38px] px-2.5 rounded-lg bg-white border border-[#CBD5CF] text-xs text-[#10291F] tabular-nums placeholder:text-[#72847B] focus:outline-none focus:border-[#0F3D2B]"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => removeVariantRow(idx)}
+                      aria-label={`Hapus varian ${idx + 1}`}
+                      className="col-span-2 sm:col-span-1 min-h-[38px] flex items-center justify-center rounded-lg text-[#991B1B] hover:bg-[#FEF2F2]"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
