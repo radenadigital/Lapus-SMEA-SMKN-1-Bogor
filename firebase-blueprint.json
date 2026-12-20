@@ -1,0 +1,225 @@
+{
+  "entities": {
+    "AppSettings": {
+      "title": "AppSettings",
+      "description": "Global group configuration managed by admin, including floating WhatsApp admin contact.",
+      "type": "object",
+      "properties": {
+        "groupName": { "type": "string", "minLength": 3, "maxLength": 80 },
+        "groupTagline": { "type": "string", "minLength": 5, "maxLength": 180 },
+        "adminWhatsapp": { "type": "string", "minLength": 8, "maxLength": 20, "pattern": "^[0-9]+$" },
+        "adminName": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "codGuidance": { "type": "string", "minLength": 5, "maxLength": 240 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["groupName", "groupTagline", "adminWhatsapp", "adminName", "codGuidance", "updatedAt"]
+    },
+    "AdminMarker": {
+      "title": "AdminMarker",
+      "description": "Presence document indicating a user UID has admin privileges.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "note": { "type": "string", "maxLength": 120 }
+      },
+      "required": ["uid"]
+    },
+    "PublicProfile": {
+      "title": "PublicProfile",
+      "description": "Public, zero-PII alumni profile visible in directory and product cards.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "angkatan": { "type": "number" },
+        "jurusan": {
+          "type": "string",
+          "enum": ["Akuntansi", "Administrasi Perkantoran / OTKP", "Pemasaran / BDP", "RPL / PPLG", "TKJ / TJKT", "Multimedia / DKV", "Lainnya"]
+        },
+        "businessName": { "type": "string", "maxLength": 80 },
+        "bio": { "type": "string", "maxLength": 240 },
+        "cityArea": { "type": "string", "maxLength": 80 },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "verificationStatus": { "type": "string", "enum": ["pending", "verified", "rejected"] },
+        "role": { "type": "string", "enum": ["member", "admin"] },
+        "joinedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "angkatan", "jurusan", "businessName", "bio", "cityArea", "photoURL", "verificationStatus", "role", "joinedAt", "updatedAt"]
+    },
+    "MemberPrivate": {
+      "title": "MemberPrivate",
+      "description": "Isolated PII alumni registration data accessible only to the owner and admins.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "email": { "type": "string", "minLength": 5, "maxLength": 120 },
+        "whatsapp": { "type": "string", "minLength": 8, "maxLength": 20, "pattern": "^[0-9]+$" },
+        "angkatan": { "type": "number" },
+        "jurusan": {
+          "type": "string",
+          "enum": ["Akuntansi", "Administrasi Perkantoran / OTKP", "Pemasaran / BDP", "RPL / PPLG", "TKJ / TJKT", "Multimedia / DKV", "Lainnya"]
+        },
+        "proofNote": { "type": "string", "minLength": 5, "maxLength": 300 },
+        "verificationStatus": { "type": "string", "enum": ["pending", "verified", "rejected"] },
+        "adminNote": { "type": "string", "maxLength": 240 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "fullName", "email", "whatsapp", "angkatan", "jurusan", "proofNote", "verificationStatus", "adminNote", "createdAt", "updatedAt"]
+    },
+    "Listing": {
+      "title": "Listing",
+      "description": "Alumni marketplace product or service listing with max 3 photos and COD priority.",
+      "type": "object",
+      "properties": {
+        "sellerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sellerName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "sellerAngkatan": { "type": "number" },
+        "sellerJurusan": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "title": { "type": "string", "minLength": 4, "maxLength": 90 },
+        "description": { "type": "string", "minLength": 10, "maxLength": 1200 },
+        "price": { "type": "number" },
+        "category": {
+          "type": "string",
+          "enum": ["Kuliner & Jajanan", "Fashion & Batik", "Jasa & Servis", "Elektronik & Gadget", "Rumah Tangga", "Preloved"]
+        },
+        "condition": { "type": "string", "enum": ["Baru", "Pre-Order", "Bekas Layak", "Jasa"] },
+        "paymentMethod": { "type": "string", "enum": ["COD / Bayar di Tempat", "Bayar Setelah Sampai", "COD + Transfer"] },
+        "codArea": { "type": "string", "minLength": 3, "maxLength": 100 },
+        "contactWa": { "type": "string", "minLength": 0, "maxLength": 20 },
+        "photos": { "type": "array", "description": "1 to 3 image URLs or compressed JPEG/WebP data URLs (collage allowed)." },
+        "isCollage": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["active", "sold", "removed"] },
+        "ordersCount": { "type": "number" },
+        "likesCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["sellerUid", "sellerName", "sellerAngkatan", "sellerJurusan", "title", "description", "price", "category", "condition", "paymentMethod", "codArea", "contactWa", "photos", "isCollage", "status", "ordersCount", "likesCount", "createdAt", "updatedAt"]
+    },
+    "ListingComment": {
+      "title": "ListingComment",
+      "description": "Buyer question, testimony, or alumni review on a marketplace listing.",
+      "type": "object",
+      "properties": {
+        "listingId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "authorAngkatan": { "type": "number" },
+        "body": { "type": "string", "minLength": 2, "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["listingId", "authorUid", "authorName", "authorAngkatan", "body", "createdAt"]
+    },
+    "CodInquiry": {
+      "title": "CodInquiry",
+      "description": "Structured Cash on Delivery order inquiry between buyer and alumni seller.",
+      "type": "object",
+      "properties": {
+        "listingId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "listingTitle": { "type": "string", "minLength": 2, "maxLength": 90 },
+        "listingPrice": { "type": "number" },
+        "sellerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sellerName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "buyerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "buyerName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "buyerWa": { "type": "string", "minLength": 8, "maxLength": 20, "pattern": "^[0-9]+$" },
+        "quantity": { "type": "number" },
+        "meetingPoint": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "note": { "type": "string", "maxLength": 300 },
+        "status": { "type": "string", "enum": ["diajukan", "diproses", "selesai", "batal"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["listingId", "listingTitle", "listingPrice", "sellerUid", "sellerName", "buyerUid", "buyerName", "buyerWa", "quantity", "meetingPoint", "note", "status", "createdAt", "updatedAt"]
+    },
+    "CommunityPost": {
+      "title": "CommunityPost",
+      "description": "Alumni interaction post for discussions, item requests, jobs, or reunion updates.",
+      "type": "object",
+      "properties": {
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "authorAngkatan": { "type": "number" },
+        "authorJurusan": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "topic": { "type": "string", "enum": ["Dicari / WTB", "Info Reuni & Kabar", "Lowongan Kerja", "Tips Usaha", "Sapa Alumni"] },
+        "title": { "type": "string", "minLength": 4, "maxLength": 100 },
+        "content": { "type": "string", "minLength": 10, "maxLength": 1500 },
+        "status": { "type": "string", "enum": ["active", "archived"] },
+        "likesCount": { "type": "number" },
+        "commentsCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorUid", "authorName", "authorAngkatan", "authorJurusan", "topic", "title", "content", "status", "likesCount", "commentsCount", "createdAt", "updatedAt"]
+    },
+    "PostComment": {
+      "title": "PostComment",
+      "description": "Reply on a community alumni post.",
+      "type": "object",
+      "properties": {
+        "postId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "authorAngkatan": { "type": "number" },
+        "body": { "type": "string", "minLength": 2, "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["postId", "authorUid", "authorName", "authorAngkatan", "body", "createdAt"]
+    },
+    "PostLike": {
+      "title": "PostLike",
+      "description": "Single-user like record on a community post.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/AppSettings" },
+      "description": "Global group configuration document (app)."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminMarker" },
+      "description": "Admin role presence documents."
+    },
+    "/public_profiles/{uid}": {
+      "schema": { "$ref": "#/entities/PublicProfile" },
+      "description": "Non-PII alumni directory profiles."
+    },
+    "/members_private/{uid}": {
+      "schema": { "$ref": "#/entities/MemberPrivate" },
+      "description": "PII alumni registration data (owner & admin only)."
+    },
+    "/listings/{listingId}": {
+      "schema": { "$ref": "#/entities/Listing" },
+      "description": "Alumni marketplace listings (max 3 photos, COD priority)."
+    },
+    "/listings/{listingId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/ListingComment" },
+      "description": "Comments and alumni reviews on listings."
+    },
+    "/cod_inquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/CodInquiry" },
+      "description": "Private COD order inquiries between buyer and seller."
+    },
+    "/community_posts/{postId}": {
+      "schema": { "$ref": "#/entities/CommunityPost" },
+      "description": "Alumni community interaction posts."
+    },
+    "/community_posts/{postId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/PostComment" },
+      "description": "Replies on alumni community posts."
+    },
+    "/community_posts/{postId}/likes/{userId}": {
+      "schema": { "$ref": "#/entities/PostLike" },
+      "description": "Like records for community posts."
+    }
+  }
+}

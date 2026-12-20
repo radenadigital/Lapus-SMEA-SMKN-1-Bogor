@@ -1,0 +1,481 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core Helpers
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+    function incoming() {
+      return request.resource.data;
+    }
+    function existing() {
+      return resource.data;
+    }
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    function isVerifiedEmail() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+    function isAdmin() {
+      return isVerifiedEmail() && (
+        request.auth.token.email == 'rocky.sastradjumena@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+    function isVerifiedAlumni() {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/public_profiles/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/public_profiles/$(request.auth.uid)).data.verificationStatus == 'verified';
+    }
+    function isJurusan(val) {
+      return val is string && val in [
+        'Akuntansi',
+        'Administrasi Perkantoran / OTKP',
+        'Pemasaran / BDP',
+        'RPL / PPLG',
+        'TKJ / TJKT',
+        'Multimedia / DKV',
+        'Lainnya'
+      ];
+    }
+    function isCategory(val) {
+      return val is string && val in [
+        'Kuliner & Jajanan',
+        'Fashion & Batik',
+        'Jasa & Servis',
+        'Elektronik & Gadget',
+        'Rumah Tangga',
+        'Preloved'
+      ];
+    }
+    function isListingCondition(val) {
+      return val is string && val in ['Baru', 'Pre-Order', 'Bekas Layak', 'Jasa'];
+    }
+    function isPaymentMethod(val) {
+      return val is string && val in ['COD / Bayar di Tempat', 'Bayar Setelah Sampai', 'COD + Transfer'];
+    }
+    function isTopic(val) {
+      return val is string && val in [
+        'Dicari / WTB',
+        'Info Reuni & Kabar',
+        'Lowongan Kerja',
+        'Tips Usaha',
+        'Sapa Alumni'
+      ];
+    }
+
+    // Validation Blueprints
+    function isValidAppSettings(data) {
+      return data.keys().hasAll(['groupName', 'groupTagline', 'adminWhatsapp', 'adminName', 'codGuidance', 'updatedAt']) &&
+        data.keys().hasOnly(['groupName', 'groupTagline', 'adminWhatsapp', 'adminName', 'codGuidance', 'updatedAt']) &&
+        data.groupName is string && data.groupName.size() >= 3 && data.groupName.size() <= 80 &&
+        data.groupTagline is string && data.groupTagline.size() >= 5 && data.groupTagline.size() <= 180 &&
+        data.adminWhatsapp is string && data.adminWhatsapp.size() >= 8 && data.adminWhatsapp.size() <= 20 && data.adminWhatsapp.matches('^[0-9]+$') &&
+        data.adminName is string && data.adminName.size() >= 2 && data.adminName.size() <= 60 &&
+        data.codGuidance is string && data.codGuidance.size() >= 5 && data.codGuidance.size() <= 240 &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPublicProfile(data) {
+      return data.keys().hasAll([
+          'uid', 'displayName', 'angkatan', 'jurusan', 'businessName',
+          'bio', 'cityArea', 'photoURL', 'verificationStatus', 'role', 'joinedAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid', 'displayName', 'angkatan', 'jurusan', 'businessName',
+          'bio', 'cityArea', 'photoURL', 'verificationStatus', 'role', 'joinedAt', 'updatedAt'
+        ]) &&
+        isValidId(data.uid) &&
+        data.displayName is string && data.displayName.size() >= 2 && data.displayName.size() <= 80 &&
+        data.angkatan is number && data.angkatan >= 1960 && data.angkatan <= 2030 &&
+        isJurusan(data.jurusan) &&
+        data.businessName is string && data.businessName.size() <= 80 &&
+        data.bio is string && data.bio.size() <= 240 &&
+        data.cityArea is string && data.cityArea.size() <= 80 &&
+        data.photoURL is string && data.photoURL.size() <= 500 &&
+        data.verificationStatus in ['pending', 'verified', 'rejected'] &&
+        data.role in ['member', 'admin'] &&
+        data.joinedAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidMemberPrivate(data) {
+      return data.keys().hasAll([
+          'uid', 'fullName', 'email', 'whatsapp', 'angkatan', 'jurusan',
+          'proofNote', 'verificationStatus', 'adminNote', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid', 'fullName', 'email', 'whatsapp', 'angkatan', 'jurusan',
+          'proofNote', 'verificationStatus', 'adminNote', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.uid) &&
+        data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 100 &&
+        data.email is string && data.email.size() >= 5 && data.email.size() <= 120 &&
+        data.whatsapp is string && data.whatsapp.size() >= 8 && data.whatsapp.size() <= 20 && data.whatsapp.matches('^[0-9]+$') &&
+        data.angkatan is number && data.angkatan >= 1960 && data.angkatan <= 2030 &&
+        isJurusan(data.jurusan) &&
+        data.proofNote is string && data.proofNote.size() >= 5 && data.proofNote.size() <= 300 &&
+        data.verificationStatus in ['pending', 'verified', 'rejected'] &&
+        data.adminNote is string && data.adminNote.size() <= 240 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPhotoSlot(val) {
+      return val is string && val.size() >= 5 && val.size() <= 90000;
+    }
+
+    function isValidListing(data) {
+      return data.keys().hasAll([
+          'sellerUid', 'sellerName', 'sellerAngkatan', 'sellerJurusan', 'title',
+          'description', 'price', 'category', 'condition', 'paymentMethod',
+          'codArea', 'contactWa', 'photos', 'isCollage', 'status',
+          'ordersCount', 'likesCount', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'sellerUid', 'sellerName', 'sellerAngkatan', 'sellerJurusan', 'title',
+          'description', 'price', 'category', 'condition', 'paymentMethod',
+          'codArea', 'contactWa', 'photos', 'isCollage', 'status',
+          'ordersCount', 'likesCount', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.sellerUid) &&
+        data.sellerName is string && data.sellerName.size() >= 2 && data.sellerName.size() <= 80 &&
+        data.sellerAngkatan is number && data.sellerAngkatan >= 1960 && data.sellerAngkatan <= 2030 &&
+        data.sellerJurusan is string && data.sellerJurusan.size() >= 2 && data.sellerJurusan.size() <= 60 &&
+        data.title is string && data.title.size() >= 4 && data.title.size() <= 90 &&
+        data.description is string && data.description.size() >= 10 && data.description.size() <= 1200 &&
+        data.price is number && data.price >= 0 && data.price <= 500000000 &&
+        isCategory(data.category) &&
+        isListingCondition(data.condition) &&
+        isPaymentMethod(data.paymentMethod) &&
+        data.codArea is string && data.codArea.size() >= 3 && data.codArea.size() <= 100 &&
+        data.contactWa is string && data.contactWa.size() <= 20 && (data.contactWa.size() == 0 || data.contactWa.matches('^[0-9]+$')) &&
+        data.photos is list && data.photos.size() >= 1 && data.photos.size() <= 3 &&
+        isValidPhotoSlot(data.photos[0]) &&
+        (data.photos.size() < 2 || isValidPhotoSlot(data.photos[1])) &&
+        (data.photos.size() < 3 || isValidPhotoSlot(data.photos[2])) &&
+        data.isCollage is bool &&
+        data.status in ['active', 'sold', 'removed'] &&
+        data.ordersCount is number && data.ordersCount >= 0 &&
+        data.likesCount is number && data.likesCount >= 0 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidListingComment(data) {
+      return data.keys().hasAll(['listingId', 'authorUid', 'authorName', 'authorAngkatan', 'body', 'createdAt']) &&
+        data.keys().hasOnly(['listingId', 'authorUid', 'authorName', 'authorAngkatan', 'body', 'createdAt']) &&
+        isValidId(data.listingId) &&
+        isValidId(data.authorUid) &&
+        data.authorName is string && data.authorName.size() >= 2 && data.authorName.size() <= 80 &&
+        data.authorAngkatan is number && data.authorAngkatan >= 1960 && data.authorAngkatan <= 2030 &&
+        data.body is string && data.body.size() >= 2 && data.body.size() <= 400 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidCodInquiry(data) {
+      return data.keys().hasAll([
+          'listingId', 'listingTitle', 'listingPrice', 'sellerUid', 'sellerName',
+          'buyerUid', 'buyerName', 'buyerWa', 'quantity', 'meetingPoint', 'note',
+          'status', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'listingId', 'listingTitle', 'listingPrice', 'sellerUid', 'sellerName',
+          'buyerUid', 'buyerName', 'buyerWa', 'quantity', 'meetingPoint', 'note',
+          'status', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.listingId) &&
+        data.listingTitle is string && data.listingTitle.size() >= 2 && data.listingTitle.size() <= 90 &&
+        data.listingPrice is number && data.listingPrice >= 0 && data.listingPrice <= 500000000 &&
+        isValidId(data.sellerUid) &&
+        data.sellerName is string && data.sellerName.size() >= 2 && data.sellerName.size() <= 80 &&
+        isValidId(data.buyerUid) &&
+        data.buyerName is string && data.buyerName.size() >= 2 && data.buyerName.size() <= 80 &&
+        data.buyerWa is string && data.buyerWa.size() >= 8 && data.buyerWa.size() <= 20 && data.buyerWa.matches('^[0-9]+$') &&
+        data.quantity is number && data.quantity >= 1 && data.quantity <= 999 &&
+        data.meetingPoint is string && data.meetingPoint.size() >= 3 && data.meetingPoint.size() <= 160 &&
+        data.note is string && data.note.size() <= 300 &&
+        data.status in ['diajukan', 'diproses', 'selesai', 'batal'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidCommunityPost(data) {
+      return data.keys().hasAll([
+          'authorUid', 'authorName', 'authorAngkatan', 'authorJurusan',
+          'topic', 'title', 'content', 'status', 'likesCount', 'commentsCount',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'authorUid', 'authorName', 'authorAngkatan', 'authorJurusan',
+          'topic', 'title', 'content', 'status', 'likesCount', 'commentsCount',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.authorUid) &&
+        data.authorName is string && data.authorName.size() >= 2 && data.authorName.size() <= 80 &&
+        data.authorAngkatan is number && data.authorAngkatan >= 1960 && data.authorAngkatan <= 2030 &&
+        data.authorJurusan is string && data.authorJurusan.size() >= 2 && data.authorJurusan.size() <= 60 &&
+        isTopic(data.topic) &&
+        data.title is string && data.title.size() >= 4 && data.title.size() <= 100 &&
+        data.content is string && data.content.size() >= 10 && data.content.size() <= 1500 &&
+        data.status in ['active', 'archived'] &&
+        data.likesCount is number && data.likesCount >= 0 &&
+        data.commentsCount is number && data.commentsCount >= 0 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPostComment(data) {
+      return data.keys().hasAll(['postId', 'authorUid', 'authorName', 'authorAngkatan', 'body', 'createdAt']) &&
+        data.keys().hasOnly(['postId', 'authorUid', 'authorName', 'authorAngkatan', 'body', 'createdAt']) &&
+        isValidId(data.postId) &&
+        isValidId(data.authorUid) &&
+        data.authorName is string && data.authorName.size() >= 2 && data.authorName.size() <= 80 &&
+        data.authorAngkatan is number && data.authorAngkatan >= 1960 && data.authorAngkatan <= 2030 &&
+        data.body is string && data.body.size() >= 2 && data.body.size() <= 500 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidPostLike(data) {
+      return data.keys().hasAll(['userId', 'createdAt']) &&
+        data.keys().hasOnly(['userId', 'createdAt']) &&
+        isValidId(data.userId) &&
+        data.createdAt is timestamp;
+    }
+
+    // 1. Settings (Public read for WA admin contact; Admin write)
+    match /settings/{settingId} {
+      allow get: if isValidId(settingId) && settingId == 'app';
+      allow create, update: if isAdmin() &&
+        isValidId(settingId) &&
+        settingId == 'app' &&
+        isValidAppSettings(incoming()) &&
+        incoming().updatedAt == request.time;
+    }
+
+    // 2. Admin Markers (Read own or admin; Console-managed only)
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && (isOwner(uid) || isAdmin());
+      allow write: if false;
+    }
+
+    // 3. Public Profiles (Zero PII)
+    match /public_profiles/{uid} {
+      allow get: if isValidId(uid);
+      allow list: if resource.data.verificationStatus == 'verified' || isAdmin();
+      allow create: if isVerifiedEmail() &&
+        isValidId(uid) &&
+        isOwner(uid) &&
+        isValidPublicProfile(incoming()) &&
+        incoming().uid == request.auth.uid &&
+        incoming().verificationStatus == 'pending' &&
+        incoming().role == 'member' &&
+        incoming().joinedAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedEmail() &&
+        isValidId(uid) &&
+        isValidPublicProfile(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().joinedAt == existing().joinedAt &&
+        incoming().updatedAt == request.time && (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['verificationStatus', 'role', 'updatedAt'])) ||
+          (isOwner(uid) && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'angkatan', 'jurusan', 'businessName', 'bio', 'cityArea', 'photoURL', 'updatedAt']))
+        );
+      allow delete: if isAdmin() && isValidId(uid);
+    }
+
+    // 4. Members Private (Strictly Isolated PII)
+    match /members_private/{uid} {
+      allow get: if isValidId(uid) && (isOwner(uid) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isVerifiedEmail() &&
+        isValidId(uid) &&
+        isOwner(uid) &&
+        isValidMemberPrivate(incoming()) &&
+        incoming().uid == request.auth.uid &&
+        incoming().email == request.auth.token.email &&
+        incoming().verificationStatus == 'pending' &&
+        incoming().adminNote == '' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedEmail() &&
+        isValidId(uid) &&
+        isValidMemberPrivate(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().email == existing().email &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['verificationStatus', 'adminNote', 'updatedAt'])) ||
+          (isOwner(uid) && existing().verificationStatus != 'verified' && incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'whatsapp', 'angkatan', 'jurusan', 'proofNote', 'updatedAt']))
+        );
+      allow delete: if isAdmin() && isValidId(uid);
+    }
+
+    // 5. Listings (Max 3 photos, COD priority)
+    match /listings/{listingId} {
+      allow get: if isValidId(listingId) && (existing().status in ['active', 'sold'] || isOwner(existing().sellerUid) || isAdmin());
+      allow list: if resource.data.status in ['active', 'sold'] || isAdmin();
+      allow create: if isVerifiedEmail() &&
+        isValidId(listingId) &&
+        isValidListing(incoming()) &&
+        incoming().sellerUid == request.auth.uid &&
+        incoming().status == 'active' &&
+        incoming().ordersCount == 0 &&
+        incoming().likesCount == 0 &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (isVerifiedAlumni() || isAdmin());
+      allow update: if isVerifiedEmail() &&
+        isValidId(listingId) &&
+        isValidListing(incoming()) &&
+        incoming().sellerUid == existing().sellerUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])) ||
+          (isOwner(existing().sellerUid) &&
+            existing().status != 'removed' &&
+            incoming().status in ['active', 'sold'] &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'title', 'description', 'price', 'category', 'condition',
+              'paymentMethod', 'codArea', 'contactWa', 'photos', 'isCollage',
+              'status', 'updatedAt'
+            ]))
+        );
+      allow delete: if isValidId(listingId) && (isOwner(existing().sellerUid) || isAdmin());
+
+      // Listing Comments
+      match /comments/{commentId} {
+        allow get: if isValidId(listingId) && isValidId(commentId);
+        allow list: if resource.data.listingId == listingId;
+        allow create: if isVerifiedEmail() &&
+          isValidId(listingId) &&
+          isValidId(commentId) &&
+          isValidListingComment(incoming()) &&
+          incoming().listingId == listingId &&
+          incoming().authorUid == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          exists(/databases/$(database)/documents/listings/$(listingId)) &&
+          (isVerifiedAlumni() || isAdmin());
+        allow delete: if isValidId(listingId) && isValidId(commentId) && (isOwner(existing().authorUid) || isAdmin());
+      }
+    }
+
+    // 6. COD Inquiries (Confidential to buyer, seller, and admin)
+    match /cod_inquiries/{inquiryId} {
+      allow get: if isSignedIn() && isValidId(inquiryId) && (
+        existing().buyerUid == request.auth.uid ||
+        existing().sellerUid == request.auth.uid ||
+        isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        resource.data.buyerUid == request.auth.uid ||
+        resource.data.sellerUid == request.auth.uid ||
+        isAdmin()
+      );
+      allow create: if isVerifiedEmail() &&
+        isValidId(inquiryId) &&
+        isValidCodInquiry(incoming()) &&
+        incoming().buyerUid == request.auth.uid &&
+        incoming().status == 'diajukan' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        exists(/databases/$(database)/documents/listings/$(incoming().listingId)) &&
+        get(/databases/$(database)/documents/listings/$(incoming().listingId)).data.status == 'active' &&
+        get(/databases/$(database)/documents/listings/$(incoming().listingId)).data.sellerUid == incoming().sellerUid;
+      allow update: if isVerifiedEmail() &&
+        isValidId(inquiryId) &&
+        isValidCodInquiry(incoming()) &&
+        incoming().listingId == existing().listingId &&
+        incoming().sellerUid == existing().sellerUid &&
+        incoming().buyerUid == existing().buyerUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          (existing().status in ['diajukan', 'diproses'] && (
+            (isOwner(existing().sellerUid) &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])) ||
+            (isOwner(existing().buyerUid) &&
+              existing().status == 'diajukan' &&
+              incoming().status == 'batal' &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']))
+          ))
+        );
+      allow delete: if isAdmin() && isValidId(inquiryId);
+    }
+
+    // 7. Community Posts (Alumni Interactions)
+    match /community_posts/{postId} {
+      allow get: if isValidId(postId) && (existing().status == 'active' || isOwner(existing().authorUid) || isAdmin());
+      allow list: if resource.data.status == 'active' || isAdmin();
+      allow create: if isVerifiedEmail() &&
+        isValidId(postId) &&
+        isValidCommunityPost(incoming()) &&
+        incoming().authorUid == request.auth.uid &&
+        incoming().status == 'active' &&
+        incoming().likesCount == 0 &&
+        incoming().commentsCount == 0 &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (isVerifiedAlumni() || isAdmin());
+      allow update: if isVerifiedEmail() &&
+        isValidId(postId) &&
+        isValidCommunityPost(incoming()) &&
+        incoming().authorUid == existing().authorUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])) ||
+          (isOwner(existing().authorUid) &&
+            existing().status == 'active' &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['topic', 'title', 'content', 'updatedAt'])) ||
+          (incoming().diff(existing()).affectedKeys().hasOnly(['likesCount', 'updatedAt']) &&
+            incoming().likesCount == existing().likesCount + 1 &&
+            existsAfter(/databases/$(database)/documents/community_posts/$(postId)/likes/$(request.auth.uid)) &&
+            !exists(/databases/$(database)/documents/community_posts/$(postId)/likes/$(request.auth.uid))) ||
+          (incoming().diff(existing()).affectedKeys().hasOnly(['likesCount', 'updatedAt']) &&
+            incoming().likesCount == existing().likesCount - 1 &&
+            incoming().likesCount >= 0 &&
+            exists(/databases/$(database)/documents/community_posts/$(postId)/likes/$(request.auth.uid)) &&
+            !existsAfter(/databases/$(database)/documents/community_posts/$(postId)/likes/$(request.auth.uid)))
+        );
+      allow delete: if isValidId(postId) && (isOwner(existing().authorUid) || isAdmin());
+
+      match /comments/{commentId} {
+        allow get: if isValidId(postId) && isValidId(commentId);
+        allow list: if resource.data.postId == postId;
+        allow create: if isVerifiedEmail() &&
+          isValidId(postId) &&
+          isValidId(commentId) &&
+          isValidPostComment(incoming()) &&
+          incoming().postId == postId &&
+          incoming().authorUid == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          exists(/databases/$(database)/documents/community_posts/$(postId)) &&
+          (isVerifiedAlumni() || isAdmin());
+        allow delete: if isValidId(postId) && isValidId(commentId) && (isOwner(existing().authorUid) || isAdmin());
+      }
+
+      match /likes/{userId} {
+        allow get: if isSignedIn() && isValidId(postId) && isValidId(userId) && (request.auth.uid == userId || isAdmin());
+        allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+        allow create: if isVerifiedEmail() &&
+          isValidId(postId) &&
+          isValidId(userId) &&
+          request.auth.uid == userId &&
+          isValidPostLike(incoming()) &&
+          incoming().userId == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          exists(/databases/$(database)/documents/community_posts/$(postId));
+        allow delete: if isSignedIn() && isValidId(postId) && isValidId(userId) && request.auth.uid == userId;
+      }
+    }
+  }
+}

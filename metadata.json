@@ -1,0 +1,6 @@
+{
+  "name": "LAPUS SMKN 1 Bogor",
+  "description": "Lapak Alumnus SMEA-SMKN 1 Bogor — marketplace khusus alumni dengan aturan maks. 3 foto/kolase, prioritas COD, interaksi komunitas, verifikasi anggota, dan tombol WA admin.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
