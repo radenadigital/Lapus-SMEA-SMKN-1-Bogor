@@ -495,9 +495,9 @@ export const ListingDetailModal: React.FC<ListingDetailModalProps> = ({
                   href={listing.affiliateLink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-4 inline-flex items-center justify-center gap-2 min-h-[44px] px-4 rounded-xl bg-[#EEF5F1] border border-[#0F3D2B]/30 text-sm font-semibold text-[#0F3D2B] hover:bg-[#E0EDE5] transition-colors"
+                  className="mt-4 inline-flex items-center justify-center gap-2 min-h-[44px] px-4 rounded-xl bg-blue-50 border border-blue-300 text-sm font-semibold text-blue-800 hover:bg-blue-100 hover:border-blue-400 transition-colors"
                 >
-                  <ExternalLink className="w-4 h-4 text-[#8C6B14] shrink-0" />
+                  <ExternalLink className="w-4 h-4 text-blue-600 shrink-0" />
                   Buka Link Produk / Affiliate
                 </a>
               )}
