@@ -668,10 +668,27 @@ export const CreateListingModal: React.FC<CreateListingModalProps> = ({
                 placeholder={
                   isOnlyEmailShipping
                     ? 'Contoh: Kirim link/file via Email maks. 1x24 jam'
-                    : 'Stasiun Bogor / Seluruh Indonesia'
+                    : 'Contoh: Indonesia / Seluruh Indonesia / Stasiun Bogor'
                 }
                 className="w-full min-h-[44px] px-3.5 rounded-xl bg-white border border-[#CBD5CF] text-[#10291F] placeholder:text-[#72847B] text-sm focus:outline-none focus:border-[#0F3D2B]"
               />
+              {!isOnlyEmailShipping && (
+                <p className="mt-1 text-[11px] text-[#53685E]">
+                  Contoh:{' '}
+                  {(['Indonesia', 'Seluruh Indonesia', 'Kota Bogor'] as const).map((preset, idx) => (
+                    <React.Fragment key={preset}>
+                      <button
+                        type="button"
+                        onClick={() => setCodArea(preset)}
+                        className="font-medium text-[#0F3D2B] underline underline-offset-2 hover:text-[#8C6B14]"
+                      >
+                        {preset}
+                      </button>
+                      {idx < 2 ? ', ' : '.'}
+                    </React.Fragment>
+                  ))}
+                </p>
+              )}
             </div>
             <div>
               <label className="block text-sm font-medium text-[#10291F] mb-1">
