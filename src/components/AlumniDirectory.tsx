@@ -26,16 +26,25 @@ export const AlumniDirectory: React.FC<AlumniDirectoryProps> = ({
 }) => {
   const [search, setSearch] = useState('');
   const [jurusanFilter, setJurusanFilter] = useState('Semua');
+  const [angkatanFilter, setAngkatanFilter] = useState('Semua');
 
   const jurusanFilterOptions = useMemo(() => {
     const custom = profiles.map((p) => p.jurusan).filter(Boolean);
     return Array.from(new Set([...JURUSAN_OPTIONS.filter((j) => j !== 'Lainnya'), ...custom]));
   }, [profiles]);
 
+  const angkatanFilterOptions = useMemo(() => {
+    const years = profiles
+      .map((p) => Number(p.angkatan))
+      .filter((y) => Number.isFinite(y) && y > 0);
+    return Array.from(new Set(years)).sort((a, b) => b - a);
+  }, [profiles]);
+
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return profiles.filter((p) => {
       if (jurusanFilter !== 'Semua' && p.jurusan !== jurusanFilter) return false;
+      if (angkatanFilter !== 'Semua' && String(p.angkatan) !== angkatanFilter) return false;
       if (!q) return true;
       return (
         p.displayName.toLowerCase().includes(q) ||
@@ -45,7 +54,7 @@ export const AlumniDirectory: React.FC<AlumniDirectoryProps> = ({
         p.cityArea.toLowerCase().includes(q)
       );
     });
-  }, [profiles, search, jurusanFilter]);
+  }, [profiles, search, jurusanFilter, angkatanFilter]);
 
   return (
     <section className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
@@ -81,19 +90,34 @@ export const AlumniDirectory: React.FC<AlumniDirectoryProps> = ({
             className="w-full min-h-[44px] pl-10 pr-4 rounded-xl bg-white border border-[#CBD5CF] text-sm text-[#10291F] placeholder:text-[#72847B] focus:outline-none focus:border-[#0F3D2B]"
           />
         </div>
-        <select
-          value={jurusanFilter}
-          onChange={(e) => setJurusanFilter(e.target.value)}
-          aria-label="Filter jurusan alumni"
-          className="min-h-[44px] px-4 rounded-xl bg-white border border-[#CBD5CF] text-sm text-[#10291F] focus:outline-none focus:border-[#0F3D2B]"
-        >
-          <option value="Semua">Semua Jurusan</option>
-          {jurusanFilterOptions.map((j) => (
-            <option key={j} value={j}>
-              {j}
-            </option>
-          ))}
-        </select>
+        <div className="grid grid-cols-2 sm:flex gap-3">
+          <select
+            value={angkatanFilter}
+            onChange={(e) => setAngkatanFilter(e.target.value)}
+            aria-label="Filter angkatan kelulusan"
+            className="min-h-[44px] px-4 rounded-xl bg-white border border-[#CBD5CF] text-sm text-[#10291F] tabular-nums focus:outline-none focus:border-[#0F3D2B]"
+          >
+            <option value="Semua">Semua Angkatan</option>
+            {angkatanFilterOptions.map((year) => (
+              <option key={year} value={String(year)}>
+                Angkatan {year}
+              </option>
+            ))}
+          </select>
+          <select
+            value={jurusanFilter}
+            onChange={(e) => setJurusanFilter(e.target.value)}
+            aria-label="Filter jurusan alumni"
+            className="min-h-[44px] px-4 rounded-xl bg-white border border-[#CBD5CF] text-sm text-[#10291F] focus:outline-none focus:border-[#0F3D2B]"
+          >
+            <option value="Semua">Semua Jurusan</option>
+            {jurusanFilterOptions.map((j) => (
+              <option key={j} value={j}>
+                {j}
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
 
       {loading ? (
@@ -108,7 +132,7 @@ export const AlumniDirectory: React.FC<AlumniDirectoryProps> = ({
             Belum ada alumni terverifikasi yang cocok
           </p>
           <p className="mt-1 text-sm text-[#53685E]">
-            Coba ubah filter jurusan atau ajak rekan seangkatan mendaftar di formulir anggota.
+            Coba ubah filter angkatan atau jurusan, atau ajak rekan seangkatan mendaftar di formulir anggota.
           </p>
         </div>
       ) : (
