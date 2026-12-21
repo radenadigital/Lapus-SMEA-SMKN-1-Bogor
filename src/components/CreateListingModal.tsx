@@ -31,7 +31,7 @@ interface CreateListingModalProps {
   profile: PublicProfile;
   editing?: Listing | null;
   onClose: () => void;
-  onSaved: () => void;
+  onSaved: (updatedListing?: Listing) => void | Promise<void>;
   onOpenDisclaimer?: () => void;
 }
 
@@ -77,6 +77,14 @@ export const CreateListingModal: React.FC<CreateListingModalProps> = ({
 
   const singleInputRef = useRef<HTMLInputElement>(null);
   const collageInputRef = useRef<HTMLInputElement>(null);
+  const formScrollRef = useRef<HTMLFormElement>(null);
+
+  const reportError = (msg: string) => {
+    setErrorMsg(msg);
+    window.requestAnimationFrame(() => {
+      formScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  };
 
   const handleUploadSingle = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []);
@@ -178,13 +186,13 @@ export const CreateListingModal: React.FC<CreateListingModalProps> = ({
     const cleanWa = contactWa.trim() ? normalizeWhatsapp(contactWa) : '';
 
     if (trimmedTitle.length < 4 || trimmedTitle.length > 90) {
-      setErrorMsg('Judul produk wajib 4–90 karakter.');
+      reportError('Judul produk wajib 4–90 karakter.');
       return;
     }
 
     const baseUnit = unit === 'lainnya' ? customUnit.trim() : unit;
     if (baseUnit.length < 1 || baseUnit.length > 24) {
-      setErrorMsg('Isi nama satuan produk (contoh: pcs, kg, box, liter).');
+      reportError('Isi nama satuan produk (contoh: pcs, kg, box, liter).');
       return;
     }
 
@@ -196,15 +204,15 @@ export const CreateListingModal: React.FC<CreateListingModalProps> = ({
       const vPrice = Number(row.price.replace(/\D/g, ''));
       if (!vName && !row.price.trim()) continue;
       if (vName.length < 1 || vName.length > 50) {
-        setErrorMsg('Nama varian/jenis wajib diisi (1–50 karakter).');
+        reportError('Nama varian/jenis wajib diisi (1–50 karakter).');
         return;
       }
       if (vUnit.length < 1 || vUnit.length > 24) {
-        setErrorMsg('Satuan varian tidak valid.');
+        reportError('Satuan varian tidak valid.');
         return;
       }
       if (row.price.trim() === '' || Number.isNaN(vPrice) || vPrice < 0 || vPrice > 500000000) {
-        setErrorMsg(`Harga untuk varian "${vName}" tidak valid.`);
+        reportError(`Harga untuk varian "${vName}" tidak valid.`);
         return;
       }
       cleanedVariants.push({ name: vName, unit: vUnit, price: vPrice });
@@ -219,19 +227,19 @@ export const CreateListingModal: React.FC<CreateListingModalProps> = ({
     }
 
     if (Number.isNaN(numericPrice) || numericPrice < 0 || numericPrice > 500000000) {
-      setErrorMsg('Harga tidak valid.');
+      reportError('Harga tidak valid.');
       return;
     }
     if (trimmedDesc.length < 10 || trimmedDesc.length > 1200) {
-      setErrorMsg('Deskripsi produk minimal 10 karakter.');
+      reportError('Deskripsi produk minimal 10 karakter (maksimal 1200 karakter).');
       return;
     }
     if (shippingMethods.length === 0) {
-      setErrorMsg('Pilih minimal 1 metode pengiriman.');
+      reportError('Pilih minimal 1 metode pengiriman.');
       return;
     }
     if (trimmedArea.length < 3) {
-      setErrorMsg(
+      reportError(
         isOnlyEmailShipping
           ? 'Isi keterangan pengiriman produk digital (mis. Kirim instan via Email).'
           : 'Sebutkan titik temu COD atau cakupan pengiriman.',
@@ -239,27 +247,33 @@ export const CreateListingModal: React.FC<CreateListingModalProps> = ({
       return;
     }
     if (cleanWa && (cleanWa.length < 8 || cleanWa.length > 20)) {
-      setErrorMsg('Nomor WA usaha tidak valid (minimal 8 digit).');
+      reportError('Nomor WA usaha tidak valid (minimal 8 digit).');
       return;
     }
-    const trimmedLink = affiliateLink.trim();
-    if (trimmedLink && !/^https?:\/\/\S+$/i.test(trimmedLink)) {
-      setErrorMsg('Link affiliate harus diawali http:// atau https:// (contoh: https://shopee.co.id/...).');
+    let normalizedLink = affiliateLink.trim();
+    if (normalizedLink && !/^https?:\/\//i.test(normalizedLink)) {
+      if (/^[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)+(\/.*)?$/.test(normalizedLink)) {
+        normalizedLink = `https://${normalizedLink}`;
+      } else {
+        reportError('Link affiliate harus diawali http:// atau https:// (contoh: https://shopee.co.id/...).');
+        return;
+      }
+    }
+    if (normalizedLink.length > 500) {
+      reportError('Link affiliate maksimal 500 karakter.');
       return;
     }
-    if (trimmedLink.length > 500) {
-      setErrorMsg('Link affiliate maksimal 500 karakter.');
-      return;
-    }
+    const trimmedLink = normalizedLink;
     if (photos.length < 1 || photos.length > 3) {
-      setErrorMsg('Unggah minimal 1 foto dan maksimal 3 foto per iklan.');
+      reportError('Unggah minimal 1 foto dan maksimal 3 foto per iklan.');
       return;
     }
 
     setSaving(true);
     try {
+      let updatedPayload: Listing | undefined;
       if (editing) {
-        await updateDoc(doc(db, 'listings', editing.id), {
+        const patch = {
           title: trimmedTitle,
           description: trimmedDesc,
           price: numericPrice,
@@ -274,8 +288,12 @@ export const CreateListingModal: React.FC<CreateListingModalProps> = ({
           affiliateLink: trimmedLink,
           photos: photos.slice(0, 3),
           isCollage,
+        };
+        await updateDoc(doc(db, 'listings', editing.id), {
+          ...patch,
           updatedAt: serverTimestamp(),
         });
+        updatedPayload = { ...editing, ...patch };
       } else {
         await addDoc(collection(db, 'listings'), {
           sellerUid: profile.uid,
@@ -303,10 +321,10 @@ export const CreateListingModal: React.FC<CreateListingModalProps> = ({
           updatedAt: serverTimestamp(),
         });
       }
-      onSaved();
+      await onSaved(updatedPayload);
       onClose();
     } catch (err) {
-      setErrorMsg(getFriendlyErrorMessage(err));
+      reportError(getFriendlyErrorMessage(err));
       try {
         handleFirestoreError(
           err,
@@ -348,7 +366,11 @@ export const CreateListingModal: React.FC<CreateListingModalProps> = ({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="overflow-y-auto flex-1 p-5 sm:p-6 space-y-4 bg-white">
+        <form
+          ref={formScrollRef}
+          onSubmit={handleSubmit}
+          className="overflow-y-auto flex-1 p-5 sm:p-6 space-y-4 bg-white"
+        >
           {errorMsg && (
             <div className="p-3 rounded-xl bg-[#FEF2F2] text-[#991B1B] border border-[#FECACA] text-xs">{errorMsg}</div>
           )}
@@ -710,7 +732,7 @@ export const CreateListingModal: React.FC<CreateListingModalProps> = ({
               Link Produk / Affiliate <span className="text-xs font-normal text-[#53685E]">(opsional)</span>
             </label>
             <input
-              type="url"
+              type="text"
               maxLength={500}
               value={affiliateLink}
               onChange={(e) => setAffiliateLink(e.target.value)}
@@ -746,6 +768,12 @@ export const CreateListingModal: React.FC<CreateListingModalProps> = ({
               </button>{' '}
               (bebas SARA, pornografi, kekerasan, dan pelanggaran norma; transaksi menjadi tanggung jawab Penjual &amp; Pembeli).
             </p>
+          )}
+
+          {errorMsg && (
+            <div className="p-3 rounded-xl bg-[#FEF2F2] text-[#991B1B] border border-[#FECACA] text-xs">
+              {errorMsg}
+            </div>
           )}
 
           <div className="pt-2 flex items-center justify-end gap-3">

@@ -555,7 +555,7 @@ service cloud.firestore {
       // Listing Comments
       match /comments/{commentId} {
         allow get: if isValidId(listingId) && isValidId(commentId);
-        allow list: if resource.data.listingId == listingId;
+        allow list: if isValidId(listingId);
         allow create: if isVerifiedEmail() &&
           isValidId(listingId) &&
           isValidId(commentId) &&
@@ -650,7 +650,7 @@ service cloud.firestore {
 
       match /comments/{commentId} {
         allow get: if isValidId(postId) && isValidId(commentId);
-        allow list: if resource.data.postId == postId;
+        allow list: if isValidId(postId);
         allow create: if isVerifiedEmail() &&
           isValidId(postId) &&
           isValidId(commentId) &&

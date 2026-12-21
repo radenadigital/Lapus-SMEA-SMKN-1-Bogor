@@ -1068,9 +1068,14 @@ export default function App() {
             setShowCreateModal(false);
             setEditingListing(null);
           }}
-          onSaved={() => {
+          onSaved={async (updatedListing) => {
+            if (updatedListing) {
+              setListings((prev) =>
+                prev.map((item) => (item.id === updatedListing.id ? updatedListing : item)),
+              );
+            }
             notify(editingListing ? 'Perubahan lapak disimpan.' : 'Iklan lapak berhasil ditayangkan!');
-            loadListings(isAdmin);
+            await loadListings(isAdmin);
           }}
           onOpenDisclaimer={() => setShowDisclaimer(true)}
         />

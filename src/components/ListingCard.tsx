@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Layers, ShoppingBag } from 'lucide-react';
 import { formatRupiah } from '../lib/format';
 import type { Listing } from '../types/lapus';
@@ -12,6 +12,10 @@ export const ListingCard: React.FC<ListingCardProps> = ({ listing, onSelect }) =
   const [imgError, setImgError] = useState(false);
   const cover = listing.photos[0] || '';
   const photoCount = listing.photos.length;
+
+  useEffect(() => {
+    setImgError(false);
+  }, [cover]);
 
   return (
     <button

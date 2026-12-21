@@ -71,7 +71,7 @@ export function handleFirestoreError(
 
 export async function testConnection(): Promise<void> {
   try {
-    await getDocFromServer(doc(db, 'test', 'connection'));
+    await getDocFromServer(doc(db, 'settings', 'app'));
   } catch (error) {
     if (error instanceof Error && error.message.includes('the client is offline')) {
       console.error('Koneksi Firestore sedang offline. Periksa konfigurasi Firebase.');
