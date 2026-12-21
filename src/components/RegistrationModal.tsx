@@ -11,11 +11,23 @@ import {
 import { getInitials, normalizeWhatsapp } from '../lib/format';
 import { compressProfilePhoto } from '../lib/imageTools';
 import {
+  buildPublicContactPayload,
+  cleanSocialLinks,
+  cleanWebsitesList,
+  normalizeOptionalPhone,
+  resolvePrivacySettings,
+  resolveWebsites,
+  type SocialPlatform,
+} from '../lib/social';
+import {
   JURUSAN_OPTIONS,
   type JurusanOption,
   type MemberPrivate,
+  type PrivacySettings,
   type PublicProfile,
 } from '../types/lapus';
+import { SocialAndPhoneFields } from './SocialAndPhoneFields';
+import { WebsiteListField } from './WebsiteListField';
 
 interface RegistrationModalProps {
   user: User;
@@ -58,12 +70,30 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
   );
   const [whatsapp, setWhatsapp] = useState(existingPrivate?.whatsapp || '');
   const [businessName, setBusinessName] = useState(existingProfile?.businessName || '');
-  const [website, setWebsite] = useState(existingProfile?.website || '');
+  const [websites, setWebsites] = useState<string[]>(() => {
+    const initial = resolveWebsites(existingProfile);
+    return initial.length > 0 ? initial : [''];
+  });
+  const [phone, setPhone] = useState(existingPrivate?.phone || '');
+  const [socialLinks, setSocialLinks] = useState(() =>
+    cleanSocialLinks(existingPrivate?.socialLinks),
+  );
+  const [privacySettings, setPrivacySettings] = useState<PrivacySettings>(() =>
+    resolvePrivacySettings(existingPrivate?.privacySettings),
+  );
   const [cityArea, setCityArea] = useState(existingProfile?.cityArea || 'Kota Bogor');
   const [bio, setBio] = useState(existingProfile?.bio || '');
   const [proofNote, setProofNote] = useState(existingPrivate?.proofNote || '');
   const [saving, setSaving] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const handleSocialChange = (platform: SocialPlatform, val: string) => {
+    setSocialLinks((prev) => ({ ...prev, [platform]: val }));
+  };
+
+  const handleTogglePrivacy = (field: keyof PrivacySettings) => {
+    setPrivacySettings((prev) => ({ ...prev, [field]: !prev[field] }));
+  };
 
   const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -118,6 +148,12 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
       return;
     }
 
+    const phoneClean = normalizeOptionalPhone(phone);
+    if (phone.trim().length > 0 && (phoneClean.length < 8 || phoneClean.length > 20)) {
+      setErrorMsg('No. HP opsional harus berisi 8–20 digit angka, atau kosongkan jika tidak diisi.');
+      return;
+    }
+
     setSaving(true);
     try {
       const batch = writeBatch(db);
@@ -126,6 +162,14 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
 
       const trimmedNickname = nickname.trim().slice(0, 40);
       const safePhotoURL = photoURL.trim().slice(0, 26000);
+      const websitesClean = cleanWebsitesList(websites);
+      const primaryWebsite = websitesClean[0] || '';
+      const cleanedSocial = cleanSocialLinks(socialLinks);
+      const { publicPhone, publicSocialLinks } = buildPublicContactPayload(
+        phoneClean,
+        cleanedSocial,
+        privacySettings,
+      );
 
       if (!isEditing) {
         batch.set(pubRef, {
@@ -135,7 +179,10 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
           angkatan: year,
           jurusan: resolvedJurusan.slice(0, 60),
           businessName: businessName.trim().slice(0, 80),
-          website: website.trim().slice(0, 150),
+          website: primaryWebsite,
+          websites: websitesClean,
+          publicPhone,
+          socialLinks: publicSocialLinks,
           bio: bio.trim().slice(0, 240),
           cityArea: cityArea.trim().slice(0, 80) || 'Bogor',
           photoURL: safePhotoURL,
@@ -152,6 +199,9 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
           email: (user.email || '').slice(0, 120),
           contactEmail: emailClean,
           whatsapp: waClean,
+          phone: phoneClean,
+          socialLinks: cleanedSocial,
+          privacySettings,
           angkatan: year,
           jurusan: resolvedJurusan.slice(0, 60),
           proofNote: proof.slice(0, 300),
@@ -167,7 +217,10 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
           angkatan: year,
           jurusan: resolvedJurusan.slice(0, 60),
           businessName: businessName.trim().slice(0, 80),
-          website: website.trim().slice(0, 150),
+          website: primaryWebsite,
+          websites: websitesClean,
+          publicPhone,
+          socialLinks: publicSocialLinks,
           bio: bio.trim().slice(0, 240),
           cityArea: cityArea.trim().slice(0, 80) || 'Bogor',
           photoURL: safePhotoURL,
@@ -180,6 +233,9 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
             nickname: trimmedNickname,
             contactEmail: emailClean,
             whatsapp: waClean,
+            phone: phoneClean,
+            socialLinks: cleanedSocial,
+            privacySettings,
             angkatan: year,
             jurusan: resolvedJurusan.slice(0, 60),
             proofNote: proof.slice(0, 300),
@@ -188,6 +244,9 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
         } else if (existingPrivate && existingPrivate.verificationStatus === 'verified') {
           batch.update(privRef, {
             contactEmail: emailClean,
+            phone: phoneClean,
+            socialLinks: cleanedSocial,
+            privacySettings,
             updatedAt: serverTimestamp(),
           });
         }
@@ -451,19 +510,16 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
             </div>
           </div>
 
-          <div>
-            <label className="block text-sm font-medium text-[#10291F] mb-1">
-              Website <span className="text-xs text-[#53685E] font-normal">(opsional)</span>
-            </label>
-            <input
-              type="text"
-              maxLength={150}
-              value={website}
-              onChange={(e) => setWebsite(e.target.value)}
-              placeholder="Contoh: tokoku.com atau https://namausaha.id"
-              className="w-full min-h-[44px] px-3.5 rounded-xl bg-white border border-[#CBD5CF] text-[#10291F] placeholder:text-[#72847B] text-sm focus:outline-none focus:border-[#0F3D2B]"
-            />
-          </div>
+          <WebsiteListField websites={websites} onChange={setWebsites} />
+
+          <SocialAndPhoneFields
+            phone={phone}
+            onPhoneChange={setPhone}
+            socialLinks={socialLinks}
+            onSocialChange={handleSocialChange}
+            privacySettings={privacySettings}
+            onTogglePrivacy={handleTogglePrivacy}
+          />
 
           <div>
             <label className="block text-sm font-medium text-[#10291F] mb-1">

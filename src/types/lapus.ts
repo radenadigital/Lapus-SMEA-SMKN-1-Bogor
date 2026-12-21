@@ -129,6 +129,29 @@ export const DEFAULT_SETTINGS: AppSettings = {
   codGuidance: 'Dilarang berjualan fiktif. Utamakan COD atau bayar setelah barang sampai di titik temu area Bogor.',
 };
 
+export interface SocialLinks {
+  instagram?: string;
+  facebook?: string;
+  youtube?: string;
+  x?: string;
+}
+
+export interface PrivacySettings {
+  phone: boolean;
+  instagram: boolean;
+  facebook: boolean;
+  youtube: boolean;
+  x: boolean;
+}
+
+export const DEFAULT_PRIVACY_SETTINGS: PrivacySettings = {
+  phone: false,
+  instagram: false,
+  facebook: false,
+  youtube: false,
+  x: false,
+};
+
 export interface PublicProfile {
   uid: string;
   displayName: string;
@@ -137,12 +160,16 @@ export interface PublicProfile {
   jurusan: string;
   businessName: string;
   website?: string;
+  websites?: string[];
+  publicPhone?: string;
+  socialLinks?: SocialLinks;
   bio: string;
   cityArea: string;
   photoURL: string;
   verificationStatus: VerificationStatus;
   role: UserRole;
   joinedAt?: Timestamp;
+  verifiedAt?: Timestamp;
   updatedAt?: Timestamp;
 }
 
@@ -153,12 +180,16 @@ export interface MemberPrivate {
   email: string;
   contactEmail?: string;
   whatsapp: string;
+  phone?: string;
+  socialLinks?: SocialLinks;
+  privacySettings?: PrivacySettings;
   angkatan: number;
   jurusan: string;
   proofNote: string;
   verificationStatus: VerificationStatus;
   adminNote: string;
   createdAt?: Timestamp;
+  verifiedAt?: Timestamp;
   updatedAt?: Timestamp;
 }
 

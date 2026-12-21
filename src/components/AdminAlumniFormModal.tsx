@@ -16,12 +16,24 @@ import {
 import { getInitials, normalizeWhatsapp } from '../lib/format';
 import { compressProfilePhoto } from '../lib/imageTools';
 import {
+  buildPublicContactPayload,
+  cleanSocialLinks,
+  cleanWebsitesList,
+  normalizeOptionalPhone,
+  resolvePrivacySettings,
+  resolveWebsites,
+  type SocialPlatform,
+} from '../lib/social';
+import {
   JURUSAN_OPTIONS,
   type JurusanOption,
   type MemberPrivate,
+  type PrivacySettings,
   type PublicProfile,
   type VerificationStatus,
 } from '../types/lapus';
+import { SocialAndPhoneFields } from './SocialAndPhoneFields';
+import { WebsiteListField } from './WebsiteListField';
 
 interface AdminAlumniFormModalProps {
   editing: MemberPrivate | null;
@@ -54,7 +66,14 @@ export const AdminAlumniFormModal: React.FC<AdminAlumniFormModalProps> = ({
     isPreset ? '' : initialJurusan === 'Lainnya' ? '' : initialJurusan,
   );
   const [businessName, setBusinessName] = useState('');
-  const [website, setWebsite] = useState('');
+  const [websites, setWebsites] = useState<string[]>(['']);
+  const [phone, setPhone] = useState(editing?.phone || '');
+  const [socialLinks, setSocialLinks] = useState(() =>
+    cleanSocialLinks(editing?.socialLinks),
+  );
+  const [privacySettings, setPrivacySettings] = useState<PrivacySettings>(() =>
+    resolvePrivacySettings(editing?.privacySettings),
+  );
   const [cityArea, setCityArea] = useState('Kota Bogor');
   const [bio, setBio] = useState('');
   const [photoURL, setPhotoURL] = useState('');
@@ -70,6 +89,14 @@ export const AdminAlumniFormModal: React.FC<AdminAlumniFormModalProps> = ({
   const [saving, setSaving] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
+  const handleSocialChange = (platform: SocialPlatform, val: string) => {
+    setSocialLinks((prev) => ({ ...prev, [platform]: val }));
+  };
+
+  const handleTogglePrivacy = (field: keyof PrivacySettings) => {
+    setPrivacySettings((prev) => ({ ...prev, [field]: !prev[field] }));
+  };
+
   useEffect(() => {
     if (!editing) return;
     let active = true;
@@ -80,7 +107,8 @@ export const AdminAlumniFormModal: React.FC<AdminAlumniFormModalProps> = ({
           const pub = snap.data() as PublicProfile;
           setHasPublicProfile(true);
           setBusinessName(pub.businessName || '');
-          setWebsite(pub.website || '');
+          const loadedSites = resolveWebsites(pub);
+          setWebsites(loadedSites.length > 0 ? loadedSites : ['']);
           setCityArea(pub.cityArea || 'Kota Bogor');
           setBio(pub.bio || '');
           setPhotoURL(pub.photoURL || '');
@@ -148,6 +176,12 @@ export const AdminAlumniFormModal: React.FC<AdminAlumniFormModalProps> = ({
       return;
     }
 
+    const phoneClean = normalizeOptionalPhone(phone);
+    if (phone.trim().length > 0 && (phoneClean.length < 8 || phoneClean.length > 20)) {
+      setErrorMsg('No. HP opsional harus berisi 8–20 digit angka, atau kosongkan.');
+      return;
+    }
+
     setSaving(true);
     try {
       const batch = writeBatch(db);
@@ -158,6 +192,18 @@ export const AdminAlumniFormModal: React.FC<AdminAlumniFormModalProps> = ({
       const pubRef = doc(db, 'public_profiles', targetUid);
       const trimmedNickname = nickname.trim().slice(0, 40);
       const safePhotoURL = photoURL.trim().slice(0, 26000);
+      const websitesClean = cleanWebsitesList(websites);
+      const primaryWebsite = websitesClean[0] || '';
+      const cleanedSocial = cleanSocialLinks(socialLinks);
+      const { publicPhone, publicSocialLinks } = buildPublicContactPayload(
+        phoneClean,
+        cleanedSocial,
+        privacySettings,
+      );
+
+      const shouldStampVerified =
+        verificationStatus === 'verified' &&
+        (!editing || editing.verificationStatus !== 'verified');
 
       if (!editing) {
         batch.set(privRef, {
@@ -167,12 +213,16 @@ export const AdminAlumniFormModal: React.FC<AdminAlumniFormModalProps> = ({
           email: emailClean,
           contactEmail: emailClean,
           whatsapp: waClean,
+          phone: phoneClean,
+          socialLinks: cleanedSocial,
+          privacySettings,
           angkatan: year,
           jurusan: resolvedJurusan.slice(0, 60),
           proofNote: proof.slice(0, 300),
           verificationStatus,
           adminNote: adminNote.trim().slice(0, 240),
           createdAt: serverTimestamp(),
+          ...(shouldStampVerified ? { verifiedAt: serverTimestamp() } : {}),
           updatedAt: serverTimestamp(),
         });
         batch.set(pubRef, {
@@ -182,13 +232,17 @@ export const AdminAlumniFormModal: React.FC<AdminAlumniFormModalProps> = ({
           angkatan: year,
           jurusan: resolvedJurusan.slice(0, 60),
           businessName: businessName.trim().slice(0, 80),
-          website: website.trim().slice(0, 150),
+          website: primaryWebsite,
+          websites: websitesClean,
+          publicPhone,
+          socialLinks: publicSocialLinks,
           bio: bio.trim().slice(0, 240),
           cityArea: cityArea.trim().slice(0, 80) || 'Bogor',
           photoURL: safePhotoURL,
           verificationStatus,
           role: 'member',
           joinedAt: serverTimestamp(),
+          ...(shouldStampVerified ? { verifiedAt: serverTimestamp() } : {}),
           updatedAt: serverTimestamp(),
         });
       } else {
@@ -197,11 +251,15 @@ export const AdminAlumniFormModal: React.FC<AdminAlumniFormModalProps> = ({
           nickname: trimmedNickname,
           contactEmail: emailClean,
           whatsapp: waClean,
+          phone: phoneClean,
+          socialLinks: cleanedSocial,
+          privacySettings,
           angkatan: year,
           jurusan: resolvedJurusan.slice(0, 60),
           proofNote: proof.slice(0, 300),
           verificationStatus,
           adminNote: adminNote.trim().slice(0, 240),
+          ...(shouldStampVerified ? { verifiedAt: serverTimestamp() } : {}),
           updatedAt: serverTimestamp(),
         });
 
@@ -212,11 +270,15 @@ export const AdminAlumniFormModal: React.FC<AdminAlumniFormModalProps> = ({
             angkatan: year,
             jurusan: resolvedJurusan.slice(0, 60),
             businessName: businessName.trim().slice(0, 80),
-            website: website.trim().slice(0, 150),
+            website: primaryWebsite,
+            websites: websitesClean,
+            publicPhone,
+            socialLinks: publicSocialLinks,
             bio: bio.trim().slice(0, 240),
             cityArea: cityArea.trim().slice(0, 80) || 'Bogor',
             photoURL: safePhotoURL,
             verificationStatus,
+            ...(shouldStampVerified ? { verifiedAt: serverTimestamp() } : {}),
             updatedAt: serverTimestamp(),
           });
         } else {
@@ -227,13 +289,17 @@ export const AdminAlumniFormModal: React.FC<AdminAlumniFormModalProps> = ({
             angkatan: year,
             jurusan: resolvedJurusan.slice(0, 60),
             businessName: businessName.trim().slice(0, 80),
-            website: website.trim().slice(0, 150),
+            website: primaryWebsite,
+            websites: websitesClean,
+            publicPhone,
+            socialLinks: publicSocialLinks,
             bio: bio.trim().slice(0, 240),
             cityArea: cityArea.trim().slice(0, 80) || 'Bogor',
             photoURL: safePhotoURL,
             verificationStatus,
             role: 'member',
             joinedAt: serverTimestamp(),
+            ...(verificationStatus === 'verified' ? { verifiedAt: serverTimestamp() } : {}),
             updatedAt: serverTimestamp(),
           });
         }
@@ -479,19 +545,17 @@ export const AdminAlumniFormModal: React.FC<AdminAlumniFormModalProps> = ({
                 </div>
               </div>
 
-              <div>
-                <label className="block text-xs font-medium text-[#10291F] mb-1">
-                  Website <span className="text-[#53685E] font-normal">(opsional)</span>
-                </label>
-                <input
-                  type="text"
-                  maxLength={150}
-                  value={website}
-                  onChange={(e) => setWebsite(e.target.value)}
-                  placeholder="Contoh: tokoku.com atau https://namausaha.id"
-                  className="w-full min-h-[42px] px-3.5 rounded-xl bg-white border border-[#CBD5CF] text-[#10291F] text-sm focus:outline-none focus:border-[#0F3D2B]"
-                />
-              </div>
+              <WebsiteListField compact websites={websites} onChange={setWebsites} />
+
+              <SocialAndPhoneFields
+                compact
+                phone={phone}
+                onPhoneChange={setPhone}
+                socialLinks={socialLinks}
+                onSocialChange={handleSocialChange}
+                privacySettings={privacySettings}
+                onTogglePrivacy={handleTogglePrivacy}
+              />
 
               <div>
                 <label className="block text-xs font-medium text-[#10291F] mb-1">Bio Singkat</label>

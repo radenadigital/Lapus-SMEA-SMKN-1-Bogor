@@ -41,12 +41,30 @@
         "jurusan": { "type": "string", "minLength": 2, "maxLength": 60 },
         "businessName": { "type": "string", "maxLength": 80 },
         "website": { "type": "string", "maxLength": 150 },
+        "websites": {
+          "type": "array",
+          "description": "Up to 5 optional website URLs or domains owned by the alumnus.",
+          "maxItems": 5,
+          "items": { "type": "string", "maxLength": 150 }
+        },
+        "publicPhone": { "type": "string", "maxLength": 20, "pattern": "^[0-9]*$" },
+        "socialLinks": {
+          "type": "object",
+          "description": "Public-only social media links (Instagram, Facebook, YouTube, X) explicitly marked Publik by the alumnus.",
+          "properties": {
+            "instagram": { "type": "string", "maxLength": 150 },
+            "facebook": { "type": "string", "maxLength": 150 },
+            "youtube": { "type": "string", "maxLength": 150 },
+            "x": { "type": "string", "maxLength": 150 }
+          }
+        },
         "bio": { "type": "string", "maxLength": 240 },
         "cityArea": { "type": "string", "maxLength": 80 },
         "photoURL": { "type": "string", "maxLength": 26000 },
         "verificationStatus": { "type": "string", "enum": ["pending", "verified", "rejected"] },
         "role": { "type": "string", "enum": ["member", "admin"] },
         "joinedAt": { "type": "string", "format": "date-time" },
+        "verifiedAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["uid", "displayName", "angkatan", "jurusan", "businessName", "bio", "cityArea", "photoURL", "verificationStatus", "role", "joinedAt", "updatedAt"]
@@ -62,12 +80,35 @@
         "email": { "type": "string", "minLength": 5, "maxLength": 120 },
         "contactEmail": { "type": "string", "minLength": 5, "maxLength": 120, "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$" },
         "whatsapp": { "type": "string", "minLength": 8, "maxLength": 20, "pattern": "^[0-9]+$" },
+        "phone": { "type": "string", "maxLength": 20, "pattern": "^[0-9]*$" },
+        "socialLinks": {
+          "type": "object",
+          "description": "Full social media handles/URLs (source of truth before privacy filtering).",
+          "properties": {
+            "instagram": { "type": "string", "maxLength": 150 },
+            "facebook": { "type": "string", "maxLength": 150 },
+            "youtube": { "type": "string", "maxLength": 150 },
+            "x": { "type": "string", "maxLength": 150 }
+          }
+        },
+        "privacySettings": {
+          "type": "object",
+          "description": "Per-field visibility flags: true = Publik, false = Privat.",
+          "properties": {
+            "phone": { "type": "boolean" },
+            "instagram": { "type": "boolean" },
+            "facebook": { "type": "boolean" },
+            "youtube": { "type": "boolean" },
+            "x": { "type": "boolean" }
+          }
+        },
         "angkatan": { "type": "number" },
         "jurusan": { "type": "string", "minLength": 2, "maxLength": 60 },
         "proofNote": { "type": "string", "minLength": 5, "maxLength": 300 },
         "verificationStatus": { "type": "string", "enum": ["pending", "verified", "rejected"] },
         "adminNote": { "type": "string", "maxLength": 240 },
         "createdAt": { "type": "string", "format": "date-time" },
+        "verifiedAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["uid", "fullName", "email", "whatsapp", "angkatan", "jurusan", "proofNote", "verificationStatus", "adminNote", "createdAt", "updatedAt"]

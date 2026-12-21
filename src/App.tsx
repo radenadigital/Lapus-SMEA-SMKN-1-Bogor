@@ -12,6 +12,7 @@ import {
 } from 'firebase/firestore';
 import {
   BadgeCheck,
+  CalendarClock,
   LogOut,
   MessageCircle,
   MessageSquare,
@@ -44,7 +45,7 @@ import {
   signOutUser,
   testConnection,
 } from './lib/firebase';
-import { getInitials } from './lib/format';
+import { formatDateTimeId, getInitials } from './lib/format';
 import {
   BOOTSTRAP_ADMIN_EMAIL,
   CATEGORY_OPTIONS,
@@ -736,6 +737,27 @@ export default function App() {
                           <p className="text-xs text-[#53685E] mt-0.5 tabular-nums">
                             Angkatan {profile.angkatan} · {profile.jurusan}
                           </p>
+                        )}
+                        {(privateProfile?.createdAt || profile?.joinedAt) && (
+                          <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-[#53685E] tabular-nums">
+                            <span className="inline-flex items-center gap-1">
+                              <CalendarClock className="w-3 h-3 text-[#8C6B14] shrink-0" />
+                              Mendaftar:{' '}
+                              {formatDateTimeId(privateProfile?.createdAt || profile?.joinedAt)}
+                            </span>
+                            {profile?.verificationStatus === 'verified' &&
+                              (profile.verifiedAt || privateProfile?.verifiedAt || profile.updatedAt) && (
+                                <span className="inline-flex items-center gap-1 text-[#0F3D2B] font-medium">
+                                  <BadgeCheck className="w-3 h-3 shrink-0" />
+                                  Diverifikasi:{' '}
+                                  {formatDateTimeId(
+                                    profile.verifiedAt ||
+                                      privateProfile?.verifiedAt ||
+                                      profile.updatedAt,
+                                  )}
+                                </span>
+                              )}
+                          </div>
                         )}
                       </div>
                     </div>

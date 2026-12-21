@@ -44,6 +44,30 @@ export function formatRelativeTime(timestamp?: { toDate?: () => Date } | null): 
   });
 }
 
+export function formatDateTimeId(
+  timestamp?: { toDate?: () => Date } | null,
+): string {
+  if (!timestamp || typeof timestamp.toDate !== 'function') {
+    return '-';
+  }
+  const date = timestamp.toDate();
+  if (Number.isNaN(date.getTime())) return '-';
+  const datePart = date.toLocaleDateString('id-ID', {
+    timeZone: 'Asia/Jakarta',
+    weekday: 'long',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
+  const timePart = date.toLocaleTimeString('id-ID', {
+    timeZone: 'Asia/Jakarta',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  });
+  return `${datePart} · ${timePart} WIB`;
+}
+
 export function getInitials(name: string): string {
   return name
     .trim()

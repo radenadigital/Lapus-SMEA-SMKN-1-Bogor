@@ -12,6 +12,7 @@ import {
   writeBatch,
 } from 'firebase/firestore';
 import {
+  CalendarClock,
   Check,
   Database,
   FileDown,
@@ -29,7 +30,7 @@ import {
   handleFirestoreError,
   OperationType,
 } from '../lib/firebase';
-import { buildWaLink, formatRupiah, normalizeWhatsapp } from '../lib/format';
+import { buildWaLink, formatDateTimeId, formatRupiah, normalizeWhatsapp } from '../lib/format';
 import {
   exportAlumniPdf,
   exportCompleteReportPdf,
@@ -166,19 +167,30 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     try {
       const batch = writeBatch(db);
       const adminNote = (noteDraft[member.uid] ?? member.adminNote ?? '').slice(0, 240);
+      const stampVerified = status === 'verified';
       batch.update(doc(db, 'members_private', member.uid), {
         verificationStatus: status,
         adminNote,
+        ...(stampVerified ? { verifiedAt: serverTimestamp() } : {}),
         updatedAt: serverTimestamp(),
       });
       batch.update(doc(db, 'public_profiles', member.uid), {
         verificationStatus: status,
+        ...(stampVerified ? { verifiedAt: serverTimestamp() } : {}),
         updatedAt: serverTimestamp(),
       });
       await batch.commit();
+      const nowMockTs = { toDate: () => new Date() } as MemberPrivate['verifiedAt'];
       setMembers((prev) =>
         prev.map((m) =>
-          m.uid === member.uid ? { ...m, verificationStatus: status, adminNote } : m,
+          m.uid === member.uid
+            ? {
+                ...m,
+                verificationStatus: status,
+                adminNote,
+                ...(stampVerified ? { verifiedAt: nowMockTs } : {}),
+              }
+            : m,
         ),
       );
       setNotice(
@@ -538,6 +550,20 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                               : ''}
                           </p>
                           <p className="text-xs text-[#53685E] tabular-nums">WA: {m.whatsapp}</p>
+                          <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-[#53685E] tabular-nums">
+                            {m.createdAt && (
+                              <span className="inline-flex items-center gap-1">
+                                <CalendarClock className="w-3 h-3 text-[#8C6B14] shrink-0" />
+                                Mendaftar: {formatDateTimeId(m.createdAt)}
+                              </span>
+                            )}
+                            {m.verificationStatus === 'verified' && (m.verifiedAt || m.updatedAt) && (
+                              <span className="inline-flex items-center gap-1 text-[#0F3D2B] font-medium">
+                                <Check className="w-3 h-3 shrink-0" />
+                                Diverifikasi: {formatDateTimeId(m.verifiedAt || m.updatedAt)}
+                              </span>
+                            )}
+                          </div>
                         </div>
                         <span
                           className={`text-xs font-semibold shrink-0 ${

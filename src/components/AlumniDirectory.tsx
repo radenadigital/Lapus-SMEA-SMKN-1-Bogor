@@ -1,15 +1,8 @@
 import React, { useMemo, useState } from 'react';
-import { BadgeCheck, Globe, MapPin, Search, UserPlus } from 'lucide-react';
-import { getInitials } from '../lib/format';
+import { BadgeCheck, CalendarClock, Eye, MapPin, Search, UserPlus } from 'lucide-react';
+import { formatDateTimeId, getInitials } from '../lib/format';
 import { JURUSAN_OPTIONS, type PublicProfile } from '../types/lapus';
-
-function toSafeWebsiteHref(raw?: string): string | null {
-  const val = (raw || '').trim();
-  if (!val) return null;
-  if (/^https?:\/\/\S+$/i.test(val)) return val;
-  if (/^[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)+(\/.*)?$/.test(val)) return `https://${val}`;
-  return null;
-}
+import { AlumniDetailModal } from './AlumniDetailModal';
 
 interface AlumniDirectoryProps {
   profiles: PublicProfile[];
@@ -27,6 +20,7 @@ export const AlumniDirectory: React.FC<AlumniDirectoryProps> = ({
   const [search, setSearch] = useState('');
   const [jurusanFilter, setJurusanFilter] = useState('Semua');
   const [angkatanFilter, setAngkatanFilter] = useState('Semua');
+  const [selectedMember, setSelectedMember] = useState<PublicProfile | null>(null);
 
   const jurusanFilterOptions = useMemo(() => {
     const custom = profiles.map((p) => p.jurusan).filter(Boolean);
@@ -64,7 +58,7 @@ export const AlumniDirectory: React.FC<AlumniDirectoryProps> = ({
             Direktori Alumni Terverifikasi
           </h2>
           <p className="mt-1.5 text-sm text-[#53685E] max-w-xl">
-            Kenali sesama alumnus SMEA–SMKN 1 Bogor dari berbagai angkatan dan jurusan. Data pribadi seperti email dan nomor WA pendaftaran dijaga tetap privat.
+            Kenali sesama alumnus SMEA–SMKN 1 Bogor dari berbagai angkatan dan jurusan. Hanya No. HP &amp; media sosial yang dipilih <strong>Publik</strong> oleh pemiliknya yang tampil di sini.
           </p>
         </div>
         {!hasOwnProfile && (
@@ -140,9 +134,10 @@ export const AlumniDirectory: React.FC<AlumniDirectoryProps> = ({
           {filtered.map((member) => (
             <article
               key={member.uid}
-              className="bg-white border border-[#DCE3DE] rounded-2xl p-5 flex flex-col hover:border-[#0F3D2B]/45 hover:shadow-sm transition-all"
+              onClick={() => setSelectedMember(member)}
+              className="bg-white border border-[#DCE3DE] rounded-2xl p-5 flex flex-col h-full hover:border-[#0F3D2B]/55 hover:shadow-md transition-all cursor-pointer group"
             >
-              <div className="flex items-start gap-3.5">
+              <div className="flex items-center gap-3.5">
                 <div className="w-12 h-12 rounded-xl bg-[#EEF5F1] border border-[#C6DDD0] text-[#0F3D2B] font-display font-bold text-sm flex items-center justify-center shrink-0 overflow-hidden">
                   {member.photoURL ? (
                     <img
@@ -165,51 +160,62 @@ export const AlumniDirectory: React.FC<AlumniDirectoryProps> = ({
                     </h3>
                     <BadgeCheck className="w-4 h-4 text-[#8C6B14] shrink-0" aria-label="Alumni terverifikasi" />
                   </div>
-                  <p className="text-xs text-[#53685E] mt-0.5 tabular-nums">
+                  <p className="text-xs text-[#53685E] mt-0.5 tabular-nums truncate">
                     Angkatan {member.angkatan} · {member.jurusan}
                   </p>
                 </div>
               </div>
 
-              {member.businessName && (
-                <p className="mt-3 text-sm font-semibold text-[#0F3D2B] truncate">
-                  {member.businessName}
+              <div className="mt-3.5 flex-1">
+                <p
+                  className={`text-sm font-semibold truncate ${
+                    member.businessName ? 'text-[#0F3D2B]' : 'text-[#72847B] font-medium'
+                  }`}
+                >
+                  {member.businessName || 'Alumni SMKN 1 Bogor'}
                 </p>
-              )}
-              {member.bio && (
-                <p className="mt-1 text-sm text-[#53685E] line-clamp-2 leading-relaxed">
-                  {member.bio}
+                <p className="mt-1 text-sm text-[#53685E] line-clamp-2 min-h-[2.5rem] leading-5">
+                  {member.bio || 'Klik tombol Detail untuk melihat profil lengkap alumnus ini.'}
                 </p>
-              )}
+              </div>
 
-              <div className="mt-auto pt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#53685E]">
+              <div className="mt-4 pt-3 border-t border-[#EDF1EE] flex items-center justify-between gap-2 text-xs text-[#53685E]">
                 <div className="flex items-center gap-1.5 min-w-0">
                   <MapPin className="w-3.5 h-3.5 text-[#8C6B14] shrink-0" />
                   <span className="truncate">{member.cityArea || 'Bogor'}</span>
                 </div>
-                {member.website && (() => {
-                  const href = toSafeWebsiteHref(member.website);
-                  return href ? (
-                    <a
-                      href={href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-[#0F3D2B] font-medium hover:underline truncate max-w-[160px]"
-                    >
-                      <Globe className="w-3.5 h-3.5 shrink-0" />
-                      <span className="truncate">{member.website.replace(/^https?:\/\//i, '')}</span>
-                    </a>
-                  ) : (
-                    <span className="inline-flex items-center gap-1 text-[#53685E] truncate max-w-[160px]">
-                      <Globe className="w-3.5 h-3.5 shrink-0" />
-                      <span className="truncate">{member.website}</span>
-                    </span>
-                  );
-                })()}
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setSelectedMember(member);
+                  }}
+                  aria-label={`Lihat detail ${member.displayName}`}
+                  className="inline-flex items-center gap-1.5 min-h-[32px] px-3 rounded-lg bg-[#EEF5F1] border border-[#C6DDD0] text-xs font-semibold text-[#0F3D2B] group-hover:bg-[#0F3D2B] group-hover:text-[#F6F2E7] group-hover:border-[#0F3D2B] transition-colors whitespace-nowrap shrink-0"
+                >
+                  <Eye className="w-3.5 h-3.5 shrink-0" />
+                  <span>Detail</span>
+                </button>
               </div>
+
+              <p className="mt-2 pt-2 border-t border-[#EDF1EE] flex items-center gap-1.5 text-[11px] text-[#53685E] tabular-nums min-h-[26px]">
+                <CalendarClock className="w-3.5 h-3.5 text-[#8C6B14] shrink-0" />
+                <span className="truncate">
+                  {member.joinedAt || member.verifiedAt
+                    ? `Bergabung: ${formatDateTimeId(member.joinedAt || member.verifiedAt)}`
+                    : 'Terverifikasi Admin LAPUS'}
+                </span>
+              </p>
             </article>
           ))}
         </div>
+      )}
+
+      {selectedMember && (
+        <AlumniDetailModal
+          member={selectedMember}
+          onClose={() => setSelectedMember(null)}
+        />
       )}
     </section>
   );

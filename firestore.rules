@@ -110,6 +110,48 @@ service cloud.firestore {
         val.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$');
     }
 
+    function isValidOptionalPhone(val) {
+      return val is string &&
+        val.size() <= 20 &&
+        (val.size() == 0 || val.matches('^[0-9]+$'));
+    }
+
+    function isValidSocialHandle(val) {
+      return val is string && val.size() <= 150;
+    }
+
+    function isValidSocialLinks(m) {
+      return m is map &&
+        m.keys().hasOnly(['instagram', 'facebook', 'youtube', 'x']) &&
+        (!('instagram' in m) || isValidSocialHandle(m.instagram)) &&
+        (!('facebook' in m) || isValidSocialHandle(m.facebook)) &&
+        (!('youtube' in m) || isValidSocialHandle(m.youtube)) &&
+        (!('x' in m) || isValidSocialHandle(m.x));
+    }
+
+    function isValidPrivacySettings(m) {
+      return m is map &&
+        m.keys().hasOnly(['phone', 'instagram', 'facebook', 'youtube', 'x']) &&
+        (!('phone' in m) || m.phone is bool) &&
+        (!('instagram' in m) || m.instagram is bool) &&
+        (!('facebook' in m) || m.facebook is bool) &&
+        (!('youtube' in m) || m.youtube is bool) &&
+        (!('x' in m) || m.x is bool);
+    }
+
+    function isValidWebsiteStr(val) {
+      return val is string && val.size() <= 150;
+    }
+
+    function isValidWebsitesList(arr) {
+      return arr is list && arr.size() <= 5 &&
+        (arr.size() < 1 || isValidWebsiteStr(arr[0])) &&
+        (arr.size() < 2 || isValidWebsiteStr(arr[1])) &&
+        (arr.size() < 3 || isValidWebsiteStr(arr[2])) &&
+        (arr.size() < 4 || isValidWebsiteStr(arr[3])) &&
+        (arr.size() < 5 || isValidWebsiteStr(arr[4]));
+    }
+
     function isValidPublicProfile(data) {
       return data.keys().hasAll([
           'uid', 'displayName', 'angkatan', 'jurusan', 'businessName',
@@ -117,7 +159,8 @@ service cloud.firestore {
         ]) &&
         data.keys().hasOnly([
           'uid', 'displayName', 'nickname', 'angkatan', 'jurusan', 'businessName',
-          'website', 'bio', 'cityArea', 'photoURL', 'verificationStatus', 'role', 'joinedAt', 'updatedAt'
+          'website', 'websites', 'publicPhone', 'socialLinks', 'bio', 'cityArea', 'photoURL',
+          'verificationStatus', 'role', 'joinedAt', 'verifiedAt', 'updatedAt'
         ]) &&
         isValidId(data.uid) &&
         data.displayName is string && data.displayName.size() >= 2 && data.displayName.size() <= 80 &&
@@ -125,13 +168,17 @@ service cloud.firestore {
         data.angkatan is number && data.angkatan >= 1960 && data.angkatan <= 2030 &&
         isJurusan(data.jurusan) &&
         data.businessName is string && data.businessName.size() <= 80 &&
-        (!('website' in data) || (data.website is string && data.website.size() <= 150)) &&
+        (!('website' in data) || isValidWebsiteStr(data.website)) &&
+        (!('websites' in data) || isValidWebsitesList(data.websites)) &&
+        (!('publicPhone' in data) || isValidOptionalPhone(data.publicPhone)) &&
+        (!('socialLinks' in data) || isValidSocialLinks(data.socialLinks)) &&
         data.bio is string && data.bio.size() <= 240 &&
         data.cityArea is string && data.cityArea.size() <= 80 &&
         isValidProfilePhoto(data.photoURL) &&
         data.verificationStatus in ['pending', 'verified', 'rejected'] &&
         data.role in ['member', 'admin'] &&
         data.joinedAt is timestamp &&
+        (!('verifiedAt' in data) || data.verifiedAt is timestamp) &&
         data.updatedAt is timestamp;
     }
 
@@ -141,8 +188,9 @@ service cloud.firestore {
           'proofNote', 'verificationStatus', 'adminNote', 'createdAt', 'updatedAt'
         ]) &&
         data.keys().hasOnly([
-          'uid', 'fullName', 'nickname', 'email', 'contactEmail', 'whatsapp', 'angkatan', 'jurusan',
-          'proofNote', 'verificationStatus', 'adminNote', 'createdAt', 'updatedAt'
+          'uid', 'fullName', 'nickname', 'email', 'contactEmail', 'whatsapp',
+          'phone', 'socialLinks', 'privacySettings', 'angkatan', 'jurusan',
+          'proofNote', 'verificationStatus', 'adminNote', 'createdAt', 'verifiedAt', 'updatedAt'
         ]) &&
         isValidId(data.uid) &&
         data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 100 &&
@@ -150,12 +198,16 @@ service cloud.firestore {
         data.email is string && data.email.size() >= 5 && data.email.size() <= 120 &&
         (!('contactEmail' in data) || isValidEmail(data.contactEmail)) &&
         data.whatsapp is string && data.whatsapp.size() >= 8 && data.whatsapp.size() <= 20 && data.whatsapp.matches('^[0-9]+$') &&
+        (!('phone' in data) || isValidOptionalPhone(data.phone)) &&
+        (!('socialLinks' in data) || isValidSocialLinks(data.socialLinks)) &&
+        (!('privacySettings' in data) || isValidPrivacySettings(data.privacySettings)) &&
         data.angkatan is number && data.angkatan >= 1960 && data.angkatan <= 2030 &&
         isJurusan(data.jurusan) &&
         data.proofNote is string && data.proofNote.size() >= 5 && data.proofNote.size() <= 300 &&
         data.verificationStatus in ['pending', 'verified', 'rejected'] &&
         data.adminNote is string && data.adminNote.size() <= 240 &&
         data.createdAt is timestamp &&
+        (!('verifiedAt' in data) || data.verifiedAt is timestamp) &&
         data.updatedAt is timestamp;
     }
 
@@ -411,8 +463,8 @@ service cloud.firestore {
         incoming().uid == uid &&
         incoming().joinedAt == request.time &&
         incoming().updatedAt == request.time && (
-          (isOwner(uid) && incoming().verificationStatus == 'pending' && incoming().role == 'member') ||
-          (isAdmin() && incoming().role == 'member')
+          (isOwner(uid) && incoming().verificationStatus == 'pending' && incoming().role == 'member' && !('verifiedAt' in incoming())) ||
+          (isAdmin() && incoming().role == 'member' && (!('verifiedAt' in incoming()) || incoming().verifiedAt == request.time))
         );
       allow update: if isVerifiedEmail() &&
         isValidId(uid) &&
@@ -420,9 +472,13 @@ service cloud.firestore {
         incoming().uid == existing().uid &&
         incoming().joinedAt == existing().joinedAt &&
         incoming().updatedAt == request.time && (
-          (isSuperAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'nickname', 'angkatan', 'jurusan', 'businessName', 'website', 'bio', 'cityArea', 'photoURL', 'verificationStatus', 'role', 'updatedAt'])) ||
-          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'nickname', 'angkatan', 'jurusan', 'businessName', 'website', 'bio', 'cityArea', 'photoURL', 'verificationStatus', 'updatedAt'])) ||
-          (isOwner(uid) && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'nickname', 'angkatan', 'jurusan', 'businessName', 'website', 'bio', 'cityArea', 'photoURL', 'updatedAt']))
+          (isSuperAdmin() &&
+            (!('verifiedAt' in incoming().diff(existing()).affectedKeys()) || incoming().verifiedAt == request.time) &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'nickname', 'angkatan', 'jurusan', 'businessName', 'website', 'websites', 'publicPhone', 'socialLinks', 'bio', 'cityArea', 'photoURL', 'verificationStatus', 'verifiedAt', 'role', 'updatedAt'])) ||
+          (isAdmin() &&
+            (!('verifiedAt' in incoming().diff(existing()).affectedKeys()) || incoming().verifiedAt == request.time) &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'nickname', 'angkatan', 'jurusan', 'businessName', 'website', 'websites', 'publicPhone', 'socialLinks', 'bio', 'cityArea', 'photoURL', 'verificationStatus', 'verifiedAt', 'updatedAt'])) ||
+          (isOwner(uid) && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'nickname', 'angkatan', 'jurusan', 'businessName', 'website', 'websites', 'publicPhone', 'socialLinks', 'bio', 'cityArea', 'photoURL', 'updatedAt']))
         );
       allow delete: if isAdmin() && isValidId(uid);
     }
@@ -440,8 +496,9 @@ service cloud.firestore {
           (isOwner(uid) &&
             incoming().email == request.auth.token.email &&
             incoming().verificationStatus == 'pending' &&
-            incoming().adminNote == '') ||
-          (isAdmin() && isValidEmail(incoming().email))
+            incoming().adminNote == '' &&
+            !('verifiedAt' in incoming())) ||
+          (isAdmin() && isValidEmail(incoming().email) && (!('verifiedAt' in incoming()) || incoming().verifiedAt == request.time))
         );
       allow update: if isVerifiedEmail() &&
         isValidId(uid) &&
@@ -450,9 +507,11 @@ service cloud.firestore {
         incoming().email == existing().email &&
         incoming().createdAt == existing().createdAt &&
         incoming().updatedAt == request.time && (
-          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'nickname', 'contactEmail', 'whatsapp', 'angkatan', 'jurusan', 'proofNote', 'verificationStatus', 'adminNote', 'updatedAt'])) ||
-          (isOwner(uid) && existing().verificationStatus != 'verified' && incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'nickname', 'contactEmail', 'whatsapp', 'angkatan', 'jurusan', 'proofNote', 'updatedAt'])) ||
-          (isOwner(uid) && existing().verificationStatus == 'verified' && incoming().diff(existing()).affectedKeys().hasOnly(['contactEmail', 'updatedAt']))
+          (isAdmin() &&
+            (!('verifiedAt' in incoming().diff(existing()).affectedKeys()) || incoming().verifiedAt == request.time) &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'nickname', 'contactEmail', 'whatsapp', 'phone', 'socialLinks', 'privacySettings', 'angkatan', 'jurusan', 'proofNote', 'verificationStatus', 'verifiedAt', 'adminNote', 'updatedAt'])) ||
+          (isOwner(uid) && existing().verificationStatus != 'verified' && incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'nickname', 'contactEmail', 'whatsapp', 'phone', 'socialLinks', 'privacySettings', 'angkatan', 'jurusan', 'proofNote', 'updatedAt'])) ||
+          (isOwner(uid) && existing().verificationStatus == 'verified' && incoming().diff(existing()).affectedKeys().hasOnly(['contactEmail', 'phone', 'socialLinks', 'privacySettings', 'updatedAt']))
         );
       allow delete: if isAdmin() && isValidId(uid);
     }

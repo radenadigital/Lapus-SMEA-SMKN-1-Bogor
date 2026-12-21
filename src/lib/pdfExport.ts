@@ -1,6 +1,6 @@
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
-import { formatRupiah } from './format';
+import { formatDateTimeId, formatRupiah } from './format';
 import type { AppSettings, Listing, MemberPrivate } from '../types/lapus';
 
 const FOREST_RGB: [number, number, number] = [11, 31, 23];
@@ -94,7 +94,7 @@ function drawFooters(doc: jsPDF) {
 function addAlumniTable(doc: jsPDF, members: MemberPrivate[], startY: number): number {
   autoTable(doc, {
     startY,
-    head: [['No', 'Nama Lengkap / Panggilan', 'Angk.', 'Jurusan', 'Email', 'No. WA', 'Status', 'Catatan / Bukti']],
+    head: [['No', 'Nama Lengkap / Panggilan', 'Angk.', 'Jurusan', 'Email', 'No. WA', 'Status', 'Waktu Daftar / Verifikasi', 'Catatan / Bukti']],
     body: members.map((m, idx) => [
       idx + 1,
       m.nickname ? `${m.fullName} (${m.nickname})` : m.fullName,
@@ -103,11 +103,19 @@ function addAlumniTable(doc: jsPDF, members: MemberPrivate[], startY: number): n
       m.contactEmail || m.email,
       m.whatsapp,
       statusLabel(m.verificationStatus),
+      [
+        m.createdAt ? `Daftar: ${formatDateTimeId(m.createdAt)}` : '',
+        m.verificationStatus === 'verified' && (m.verifiedAt || m.updatedAt)
+          ? `Verif: ${formatDateTimeId(m.verifiedAt || m.updatedAt)}`
+          : '',
+      ]
+        .filter(Boolean)
+        .join('\n') || '-',
       m.adminNote ? `${m.proofNote}\n[Admin: ${m.adminNote}]` : m.proofNote,
     ]),
     styles: {
-      fontSize: 7.5,
-      cellPadding: 2.5,
+      fontSize: 7,
+      cellPadding: 2.2,
       textColor: [16, 41, 31],
       lineColor: [220, 227, 222],
       lineWidth: 0.2,
@@ -117,20 +125,21 @@ function addAlumniTable(doc: jsPDF, members: MemberPrivate[], startY: number): n
       fillColor: DEEP_GREEN_RGB,
       textColor: [246, 242, 231],
       fontStyle: 'bold',
-      fontSize: 7.5,
+      fontSize: 7,
     },
     alternateRowStyles: {
       fillColor: [245, 247, 245],
     },
     columnStyles: {
-      0: { cellWidth: 9, halign: 'center' },
-      1: { cellWidth: 42 },
-      2: { cellWidth: 14, halign: 'center' },
-      3: { cellWidth: 34 },
-      4: { cellWidth: 42 },
-      5: { cellWidth: 28 },
-      6: { cellWidth: 24 },
-      7: { cellWidth: 'auto' },
+      0: { cellWidth: 8, halign: 'center' },
+      1: { cellWidth: 36 },
+      2: { cellWidth: 12, halign: 'center' },
+      3: { cellWidth: 28 },
+      4: { cellWidth: 36 },
+      5: { cellWidth: 24 },
+      6: { cellWidth: 21 },
+      7: { cellWidth: 42 },
+      8: { cellWidth: 'auto' },
     },
     margin: { left: 14, right: 14, bottom: 16 },
   });
